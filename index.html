@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="hu" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Történelem Érettségi – Adaptív Fogalomkártyák</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome ikonok -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        plum: {
+                            50: '#FAF5FF',
+                            100: '#F3E8FF',
+                            200: '#E9D5FF',
+                            300: '#D8B4FE',
+                            400: '#C084FC',
+                            500: '#A855F7',
+                            600: '#9333EA',
+                            700: '#7E22CE',
+                            800: '#6B21A8',
+                            900: '#3B0764',
+                            950: '#1D062E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 3D Flip kártya animációk */
+        .perspective-1000 {
+            perspective: 1200px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .card-transition {
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        /* Egyedi görgetősáv lila tónusokkal */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(147, 51, 234, 0.06);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(126, 34, 206, 0.45);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(126, 34, 206, 0.7);
+        }
+        /* Finom kártya megjelenés */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-slide {
+            animation: fadeSlide 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#FAF5FF] text-[#2E1065] dark:bg-[#160524] dark:text-[#F3E8FF] transition-colors duration-300 font-sans selection:bg-purple-600 selection:text-white">
+
+    <!-- Fejléc -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#FAF5FF]/90 dark:bg-[#160524]/90 border-b border-purple-200 dark:border-purple-900/70 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div id="header-badge" class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-lg transition-colors duration-300" style="background-color: #6B21A8;">
+                    <i class="fa-solid fa-landmark text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg sm:text-2xl font-extrabold tracking-tight text-purple-950 dark:text-purple-100 leading-tight">
+                        Történelem Érettségi – Adaptív Fogalomkártyák
+                    </h1>
+                    <p class="text-xs sm:text-sm text-purple-700 dark:text-purple-300 font-medium">
+                        Közép- és emelt szintű fogalomtár • Nehézségfigyelő ismétlés &amp; Statisztika (561 fogalom)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Összesített előrehaladás jelző -->
+                <div class="hidden md:flex items-center gap-2.5 bg-purple-100/90 dark:bg-purple-900/50 px-3.5 py-2 rounded-xl border border-purple-200 dark:border-purple-800">
+                    <span class="text-xs font-semibold text-purple-800 dark:text-purple-200">Elsajátítva:</span>
+                    <span id="global-mastered-count" class="text-sm font-extrabold text-purple-950 dark:text-white">0 / 561</span>
+                    <div class="w-20 h-2 bg-purple-200 dark:bg-purple-950 rounded-full overflow-hidden">
+                        <div id="global-progress-bar" class="h-full bg-purple-600 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Téma váltó gomb -->
+                <button id="theme-toggle" type="button" aria-label="Téma váltása"
+                    class="p-2.5 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-900/60 dark:hover:bg-purple-800/80 text-purple-900 dark:text-purple-100 border border-purple-200 dark:border-purple-700 transition-all shadow-sm">
+                    <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Korszakválasztó sáv (7 korszak + 8. összesített pakli) -->
+        <section aria-label="Korszakok">
+            <div class="flex items-center justify-between mb-2.5">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300">
+                    <i class="fa-solid fa-layer-group mr-1.5"></i>Válassz történelmi korszakot
+                </h2>
+                <span id="active-era-label" class="text-xs font-semibold px-2.5 py-0.5 rounded-full text-white shadow-sm" style="background-color: #6B21A8;">
+                    1. Az ókor
+                </span>
+            </div>
+            <div id="era-selector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+                <!-- JS tölti fel -->
+            </div>
+        </section>
+
+        <!-- Négy fő funkciós fül -->
+        <nav class="flex flex-wrap items-center justify-between gap-3 bg-white/80 dark:bg-[#220936]/90 p-2 rounded-2xl border border-purple-200 dark:border-purple-800/80 shadow-sm">
+            <div class="flex flex-wrap gap-1.5 w-full sm:w-auto">
+                <button data-tab="cards" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-white shadow-md" style="background-color: #6B21A8;">
+                    <i class="fa-solid fa-clone"></i>
+                    <span>Tanulókártyák</span>
+                </button>
+                <button data-tab="quiz" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-purple-900 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Kvíz mód</span>
+                </button>
+                <button data-tab="glossary" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-purple-900 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Fogalomtár</span>
+                </button>
+                <button data-tab="stats" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-purple-900 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50">
+                    <i class="fa-solid fa-table-list"></i>
+                    <span>Statisztika &amp; Táblázat</span>
+                </button>
+            </div>
+
+            <!-- Gyors nehézségi jelző -->
+            <div class="hidden lg:flex items-center gap-3 pr-2 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-950/80 dark:text-fuchsia-200 border border-fuchsia-200 dark:border-fuchsia-800">
+                    <i class="fa-solid fa-fire text-fuchsia-600 dark:text-fuchsia-400"></i>
+                    Nehezen megy: <strong id="quick-hard-count">0</strong>
+                </span>
+            </div>
+        </nav>
+
+        <!-- 1. FÜL: TANULÓKÁRTYÁK (3D FLIP) -->
+        <section id="tab-cards" class="tab-panel space-y-5 animate-fade-slide">
+            <!-- Szűrő és beállítási sáv -->
+            <div class="bg-white/90 dark:bg-[#220936]/90 p-4 rounded-2xl border border-purple-200 dark:border-purple-800/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Szint szűrő -->
+                    <select id="cards-level-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option value="ALL">Szint: Összes</option>
+                        <option value="K">Középszint [K]</option>
+                        <option value="E">Emelt szint [E]</option>
+                    </select>
+
+                    <!-- Állapot szűrő -->
+                    <select id="cards-status-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option value="ALL">Állapot: Összes</option>
+                        <option value="HARD">Nehezen megy</option>
+                        <option value="NEW">Még nem tanult</option>
+                        <option value="LEARNING">Gyakorlás alatt</option>
+                        <option value="MASTERED">Elsajátított</option>
+                    </select>
+
+                    <!-- Kérdezési irány -->
+                    <button id="direction-toggle" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-100 hover:bg-purple-200 dark:bg-purple-900/70 dark:hover:bg-purple-800 text-purple-900 dark:text-purple-100 border border-purple-300 dark:border-purple-700 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-repeat"></i>
+                        <span id="direction-label">Fogalom → Meghatározás</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Adaptív előresorolás kapcsoló -->
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-purple-50 dark:bg-purple-950/90 px-3 py-2 rounded-xl border border-purple-200 dark:border-purple-800">
+                        <input id="adaptive-toggle" type="checkbox" checked class="w-4 h-4 accent-purple-700 rounded cursor-pointer">
+                        <span class="text-xs sm:text-sm font-bold text-purple-900 dark:text-purple-100">
+                            <i class="fa-solid fa-brain mr-1 text-purple-600 dark:text-purple-400"></i>Adaptív előresorolás
+                        </span>
+                    </label>
+
+                    <!-- Keverés gomb -->
+                    <button id="shuffle-cards-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>Keverés</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kártya számláló és pakli előrehaladás -->
+            <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-purple-800 dark:text-purple-300 px-1">
+                <span id="card-counter">1 / 78 kártya</span>
+                <span id="deck-adaptive-hint" class="text-purple-700 dark:text-purple-300">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>A nehezebb fogalmak automatikusan előrébb sorolva
+                </span>
+            </div>
+
+            <!-- 3D Flip Kártya Konténer -->
+            <div id="flashcard-wrapper" class="max-w-3xl mx-auto">
+                <div id="flashcard-scene" class="perspective-1000 w-full h-[340px] sm:h-[380px] cursor-pointer select-none">
+                    <div id="flashcard-inner" class="relative w-full h-full transform-style-3d card-transition">
+                        
+                        <!-- ELŐLAP -->
+                        <div class="absolute inset-0 backface-hidden rounded-3xl bg-white dark:bg-[#240A38] border-2 border-purple-200 dark:border-purple-800 shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span id="card-front-era" class="text-xs font-bold px-3 py-1 rounded-full text-white" style="background-color: #6B21A8;">1. Az ókor</span>
+                                    <span id="card-front-level" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-900 text-purple-900 dark:text-purple-100 border border-purple-300 dark:border-purple-700">[K]</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="card-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/80 dark:text-purple-200">Új fogalom</span>
+                                    <span id="card-accuracy-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">0%</span>
+                                </div>
+                            </div>
+
+                            <div class="my-auto text-center px-2 sm:px-6 overflow-y-auto max-h-[210px]">
+                                <p id="card-front-subtitle" class="text-xs uppercase tracking-widest font-bold text-purple-500 dark:text-purple-400 mb-2">Fogalom</p>
+                                <h3 id="card-front-text" class="font-serif text-2xl sm:text-4xl font-extrabold text-purple-950 dark:text-white leading-snug">
+                                    Akropolisz
+                                </h3>
+                            </div>
+
+                            <div class="text-center text-xs text-purple-500 dark:text-purple-400 font-medium">
+                                <i class="fa-solid fa-hand-pointer mr-1"></i>Kattints a kártyára vagy nyomd meg a <kbd class="px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900 font-mono text-purple-800 dark:text-purple-200">Space</kbd> billentyűt a megfordításhoz
+                            </div>
+                        </div>
+
+                        <!-- HÁTLAP -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl bg-gradient-to-br from-purple-50 to-fuchsia-50 dark:from-[#2B0C44] dark:to-[#1E0730] border-2 border-purple-400 dark:border-purple-600 shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="card-back-header" class="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">Meghatározás</span>
+                                <span id="card-back-stats" class="text-xs font-semibold text-purple-700 dark:text-purple-300">Próbálkozások: 0 (Helyes: 0 | Hibás: 0)</span>
+                            </div>
+
+                            <div class="my-auto text-center px-2 sm:px-6 overflow-y-auto max-h-[220px]">
+                                <p id="card-back-text" class="text-base sm:text-xl font-medium text-purple-950 dark:text-purple-50 leading-relaxed">
+                                    Az ókori görög poliszok magaslaton épült fellegvára...
+                                </p>
+                            </div>
+
+                            <div class="text-center text-xs text-purple-600 dark:text-purple-300 font-semibold">
+                                Értékeld a tudásod az alábbi gombokkal az adaptív ismétléshez!
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Navigációs és önértékelő gombok -->
+                <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                        <button id="prev-card-btn" type="button" class="px-4 py-3 rounded-xl bg-white dark:bg-[#240A38] hover:bg-purple-100 dark:hover:bg-purple-900/70 text-purple-900 dark:text-purple-100 font-bold text-sm border border-purple-200 dark:border-purple-800 shadow-sm transition-all">
+                            <i class="fa-solid fa-chevron-left mr-1"></i>Előző
+                        </button>
+                        <button id="flip-card-btn" type="button" class="px-4 py-3 rounded-xl bg-purple-100 dark:bg-purple-900/70 hover:bg-purple-200 dark:hover:bg-purple-800 text-purple-900 dark:text-purple-100 font-bold text-sm border border-purple-300 dark:border-purple-700 shadow-sm transition-all">
+                            <i class="fa-solid fa-rotate mr-1"></i>Megfordít
+                        </button>
+                        <button id="next-card-btn" type="button" class="px-4 py-3 rounded-xl bg-white dark:bg-[#240A38] hover:bg-purple-100 dark:hover:bg-purple-900/70 text-purple-900 dark:text-purple-100 font-bold text-sm border border-purple-200 dark:border-purple-800 shadow-sm transition-all">
+                            Következő<i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Adaptív értékelő gombok -->
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-center">
+                        <button id="rate-hard-btn" type="button" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-fuchsia-700 hover:bg-fuchsia-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Még gyakorlom / Nehéz (1)</span>
+                        </button>
+                        <button id="rate-easy-btn" type="button" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Tudom / Könnyű (2)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Üres szűrési eredmény üzenet -->
+            <div id="empty-deck-message" class="hidden max-w-xl mx-auto text-center bg-white dark:bg-[#240A38] p-8 rounded-3xl border border-purple-200 dark:border-purple-800 shadow-md">
+                <i class="fa-solid fa-sparkles text-4xl text-purple-600 mb-3"></i>
+                <h3 class="text-xl font-bold text-purple-950 dark:text-white mb-2">Nincs a szűrőnek megfelelő kártya</h3>
+                <p class="text-sm text-purple-700 dark:text-purple-300 mb-4">Válts vissza „Összes” szűrőre, vagy válassz másik korszakot a gyakorláshoz!</p>
+                <button id="reset-card-filters-btn" type="button" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm">
+                    Szűrők alaphelyzetbe állítása
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. FÜL: KVÍZ MÓD -->
+        <section id="tab-quiz" class="tab-panel hidden space-y-5 animate-fade-slide">
+            <div class="max-w-3xl mx-auto space-y-5">
+                <!-- Kvíz vezérlő és eredményjelző -->
+                <div class="bg-white/90 dark:bg-[#220936]/90 p-4 rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="quiz-level-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                            <option value="ALL">Szint: Összes</option>
+                            <option value="K">Középszint [K]</option>
+                            <option value="E">Emelt szint [E]</option>
+                        </select>
+                        <select id="quiz-mode-select" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                            <option value="TERM_TO_DEF">Fogalom → Meghatározás</option>
+                            <option value="DEF_TO_TERM">Meghatározás → Fogalom</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                        <span class="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-900/70 text-purple-900 dark:text-purple-100">
+                            Pontszám: <span id="quiz-score">0 / 0</span>
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-950/80 text-fuchsia-900 dark:text-fuchsia-200">
+                            <i class="fa-solid fa-bolt mr-1"></i>Széria: <span id="quiz-streak">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Kvíz kérdés kártya -->
+                <div class="bg-white dark:bg-[#240A38] p-6 sm:p-8 rounded-3xl border-2 border-purple-200 dark:border-purple-800 shadow-xl space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-era-badge" class="text-xs font-bold px-3 py-1 rounded-full text-white" style="background-color: #6B21A8;">1. Az ókor</span>
+                            <span id="quiz-level-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-900 text-purple-900 dark:text-purple-100">[K]</span>
+                        </div>
+                        <span id="quiz-priority-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/80 dark:text-purple-200">
+                            Adaptív súlyozott kérdés
+                        </span>
+                    </div>
+
+                    <div>
+                        <p id="quiz-prompt-label" class="text-xs uppercase tracking-wider font-bold text-purple-500 dark:text-purple-400 mb-2">Melyik meghatározás tartozik az alábbi fogalomhoz?</p>
+                        <h3 id="quiz-question-text" class="font-serif text-xl sm:text-3xl font-extrabold text-purple-950 dark:text-white leading-snug">
+                            Akropolisz
+                        </h3>
+                    </div>
+
+                    <!-- 4 válaszlehetőség -->
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                        <!-- JS tölti fel -->
+                    </div>
+
+                    <!-- Visszajelzés és következő kérdés -->
+                    <div id="quiz-feedback-bar" class="hidden pt-3 border-t border-purple-200 dark:border-purple-800 flex flex-wrap items-center justify-between gap-3">
+                        <p id="quiz-feedback-text" class="text-sm font-bold"></p>
+                        <button id="quiz-next-btn" type="button" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-md transition-all">
+                            Következő kérdés <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FÜL: FOGALOMTÁR -->
+        <section id="tab-glossary" class="tab-panel hidden space-y-4 animate-fade-slide">
+            <div class="bg-white/90 dark:bg-[#220936]/90 p-4 rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="relative flex-1 min-w-[240px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-500"></i>
+                    <input id="glossary-search" type="text" placeholder="Keresés fogalomra vagy meghatározásra..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-sm text-purple-950 dark:text-white placeholder-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="glossary-level-filter" class="px-3 py-2.5 rounded-xl text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                        <option value="ALL">Minden szint</option>
+                        <option value="K">Középszint [K]</option>
+                        <option value="E">Emelt szint [E]</option>
+                    </select>
+                    <select id="glossary-status-filter" class="px-3 py-2.5 rounded-xl text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                        <option value="ALL">Minden állapot</option>
+                        <option value="HARD">Nehezen megy</option>
+                        <option value="LEARNING">Gyakorlás alatt</option>
+                        <option value="NEW">Új fogalom</option>
+                        <option value="MASTERED">Elsajátított</option>
+                    </select>
+                    <span id="glossary-count" class="text-xs font-bold px-3 py-2 rounded-xl bg-purple-100 dark:bg-purple-900 text-purple-900 dark:text-purple-100">
+                        0 találat
+                    </span>
+                </div>
+            </div>
+
+            <div id="glossary-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- JS tölti fel -->
+            </div>
+        </section>
+
+        <!-- 4. FÜL: STATISZTIKA & ADATTÁBLÁZAT -->
+        <section id="tab-stats" class="tab-panel hidden space-y-5 animate-fade-slide">
+            
+            <!-- Összefoglaló mutatók (KPI kártyák) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div class="bg-white dark:bg-[#240A38] p-4 rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-purple-600 dark:text-purple-400">Vizsgált fogalmak</p>
+                    <p id="stat-total-cards" class="text-2xl font-extrabold text-purple-950 dark:text-white mt-1">561</p>
+                </div>
+                <div class="bg-white dark:bg-[#240A38] p-4 rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-purple-600 dark:text-purple-400">Összes próbálkozás</p>
+                    <p id="stat-total-attempts" class="text-2xl font-extrabold text-purple-950 dark:text-white mt-1">0</p>
+                </div>
+                <div class="bg-white dark:bg-[#240A38] p-4 rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-purple-600 dark:text-purple-400">Átlagos találati arány</p>
+                    <p id="stat-avg-accuracy" class="text-2xl font-extrabold text-purple-700 dark:text-purple-300 mt-1">0%</p>
+                </div>
+                <div class="bg-fuchsia-50 dark:bg-fuchsia-950/50 p-4 rounded-2xl border border-fuchsia-200 dark:border-fuchsia-800 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-fuchsia-700 dark:text-fuchsia-300">Nehezen megy</p>
+                    <p id="stat-hard-cards" class="text-2xl font-extrabold text-fuchsia-800 dark:text-fuchsia-200 mt-1">0</p>
+                </div>
+                <div class="bg-purple-100/70 dark:bg-purple-900/40 p-4 rounded-2xl border border-purple-300 dark:border-purple-700 shadow-sm col-span-2 sm:col-span-1">
+                    <p class="text-xs font-bold uppercase text-purple-800 dark:text-purple-200">Elsajátított fogalom</p>
+                    <p id="stat-mastered-cards" class="text-2xl font-extrabold text-purple-950 dark:text-white mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Műveletgombok és táblázatszűrők -->
+            <div class="bg-white/95 dark:bg-[#220936]/95 p-4 rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="font-serif text-lg font-extrabold text-purple-950 dark:text-white">
+                        <i class="fa-solid fa-chart-line mr-2 text-purple-600"></i>Tanulási teljesítmény adattáblázat
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="practice-hard-now-btn" type="button" class="px-4 py-2 rounded-xl bg-fuchsia-700 hover:bg-fuchsia-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>Nehezen menők azonnali gyakorlása</span>
+                        </button>
+                        <button id="export-csv-btn" type="button" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>Adatok exportálása (CSV)</span>
+                        </button>
+                        <button id="reset-stats-btn" type="button" class="px-4 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-900/70 dark:hover:bg-purple-800 text-purple-900 dark:text-purple-100 border border-purple-300 dark:border-purple-700 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Statisztikák nullázása</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Táblázat szűrő és rendező sor -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    <div class="relative">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-purple-500 text-xs"></i>
+                        <input id="table-search" type="text" placeholder="Fogalom keresése..."
+                            class="w-full pl-8 pr-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-xs sm:text-sm text-purple-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <select id="table-era-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                        <option value="ALL">Korszak: Összes (8. pakli)</option>
+                        <option value="1">1. Az ókor</option>
+                        <option value="2">2. A középkor</option>
+                        <option value="3">3. A kora újkor</option>
+                        <option value="4">4. Az újkor</option>
+                        <option value="5">5. A világháborúk kora</option>
+                        <option value="6">6. A hidegháború kora</option>
+                        <option value="7">7. A jelenkor</option>
+                    </select>
+
+                    <select id="table-level-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                        <option value="ALL">Szint: Összes</option>
+                        <option value="K">Középszint [K]</option>
+                        <option value="E">Emelt szint [E]</option>
+                    </select>
+
+                    <select id="table-diff-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                        <option value="ALL">Nehézség: Összes</option>
+                        <option value="HARD">Nehéz (gyakori ismétlés)</option>
+                        <option value="MEDIUM">Közepes / Gyakorlás alatt</option>
+                        <option value="EASY">Könnyű / Elsajátítva</option>
+                        <option value="NEW">Új (még nem tanult)</option>
+                    </select>
+
+                    <select id="table-sort-select" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-purple-950 border border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-100">
+                        <option value="HARDEST">Rendezés: Legnehezebb elöl</option>
+                        <option value="WORST_ACC">Rendezés: Legrosszabb találati arány</option>
+                        <option value="MOST_ATTEMPTS">Rendezés: Legtöbb próbálkozás</option>
+                        <option value="ALPHA">Rendezés: Ábécé sorrend (A–Z)</option>
+                    </select>
+                </div>
+
+                <!-- Adattáblázat -->
+                <div class="overflow-x-auto rounded-2xl border border-purple-200 dark:border-purple-800 max-h-[540px]">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead class="sticky top-0 z-10 bg-purple-900 text-white uppercase text-xs tracking-wider">
+                            <tr>
+                                <th class="py-3 px-3.5 font-bold">Fogalom</th>
+                                <th class="py-3 px-3 font-bold">Korszak</th>
+                                <th class="py-3 px-2.5 font-bold text-center">Szint</th>
+                                <th class="py-3 px-2.5 font-bold text-center">Próbálkozás</th>
+                                <th class="py-3 px-2.5 font-bold text-center">Helyes</th>
+                                <th class="py-3 px-2.5 font-bold text-center">Hibás</th>
+                                <th class="py-3 px-3 font-bold text-center">Találati arány</th>
+                                <th class="py-3 px-3 font-bold">Nehézség / Prioritás</th>
+                                <th class="py-3 px-3.5 font-bold">Utolsó ismétlés</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-table-body" class="divide-y divide-purple-100 dark:divide-purple-900/70 bg-white dark:bg-[#1E0730]">
+                            <!-- JS tölti fel -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="flex items-center justify-between text-xs text-purple-700 dark:text-purple-300">
+                    <span id="table-row-count">Megjelenítve: 561 fogalom</span>
+                    <span>Tipp: Kattints bármely sorra a fogalom azonnali kártyás megnyitásához!</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Egyedi megerősítő és üzenetablak (alert/confirm helyett) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-[#240A38] border-2 border-purple-300 dark:border-purple-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-700 dark:text-fuchsia-300 flex items-center justify-center">
+                    <i id="modal-icon" class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h4 id="modal-title" class="font-serif text-lg font-extrabold text-purple-950 dark:text-white">Megerősítés</h4>
+            </div>
+            <p id="modal-message" class="text-sm text-purple-800 dark:text-purple-200 leading-relaxed">
+                Biztosan törölni szeretnéd az eddigi tanulási statisztikákat?
+            </p>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button id="modal-cancel-btn" type="button" class="px-4 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-900 dark:hover:bg-purple-800 text-purple-900 dark:text-purple-100 text-sm font-bold">
+                    Mégse
+                </button>
+                <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded-xl bg-fuchsia-700 hover:bg-fuchsia-800 text-white text-sm font-bold shadow-md">
+                    Igen, nullázás
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lebegő értesítés (Toast) -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-40 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-900 text-white text-sm font-bold shadow-xl border border-purple-500">
+        <i class="fa-solid fa-circle-check text-fuchsia-300"></i>
+        <span id="toast-text">Mentve!</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KORSZAKOK DEFINÍCIÓJA (EGYEDI LILA PALETTA)
+        // =========================================================================
+        const ERAS = [
+            { id: 1, name: "1. Az ókor", short: "Ókor", color: "#6B21A8" },
+            { id: 2, name: "2. A középkor", short: "Középkor", color: "#581C87" },
+            { id: 3, name: "3. A kora újkor", short: "Kora újkor", color: "#7E22CE" },
+            { id: 4, name: "4. Az újkor", short: "Újkor", color: "#86198F" },
+            { id: 5, name: "5. A világháborúk kora", short: "Világháborúk", color: "#4C1D95" },
+            { id: 6, name: "6. A hidegháború kora", short: "Hidegháború", color: "#9D174D" },
+            { id: 7, name: "7. A jelenkor", short: "Jelenkor", color: "#9333EA" },
+            { id: 8, name: "8. Összesített pakli", short: "Összes (561)", color: "#A21CAF" }
+        ];
+
+        // =========================================================================
+        // 2. TELJES FOGALOM-ADATBÁZIS (MIND A 7 KORSZAK, 561 FOGALOM)
+        // =========================================================================
+        const RAW_DATA = {
+            1: [
+                ["Akropolisz", "K", "Az ókori görög poliszok magaslaton épült fellegvára, amely védelmi és vallási (templomok) központként szolgált; leghíresebb az athéni Akropolisz."],
+                ["Államvallás", "E", "Az állam által hivatalosan elismert és támogatott vallás más felekezetekkel szemben (pl. a kereszténység a Római Birodalomban 391-től)."],
+                ["Amfiteátrum", "K", "Kör vagy ellipszis alaprajzú, lépcsőzetes nézőterű ókori római építmény, ahol gladiátorjátékokat és állatviadalokat tartottak."],
+                ["Apostol", "K", "Görög eredetű szó („küldött”); Jézus kiválasztott tanítványai (és Szent Pál), akik a keresztény hit terjesztését kapták feladatul."],
+                ["Arisztokrácia", "K", "„A legjobbak uralma”; az ókori görög poliszok nagy földbirtokkal és születési előjogokkal rendelkező vezető rétege."],
+                ["Arisztokratikus köztársaság", "E", "Olyan államforma, amelyben a hatalmat egy szűk, származási alapon szerveződő vezető réteg gyakorolja a saját soraiból választott tisztségviselőkön keresztül (pl. a korai római köztársaság)."],
+                ["Árupénz", "E", "Önálló használati értékkel bíró fizetőeszköz (pl. só, jószág, később nemesfémdarabok), amely a pénzverés előtt töltötte be az értékmérő szerepét."],
+                ["Az ókori Izrael állama", "E", "A Kr. e. 11. században Saul, Dávid és Salamon királyok által egyesített ókori zsidó állam Palesztinában (fővárosa Jeruzsálem), amely Salamon halála után két részre (Izrael és Júda) szakadt."],
+                ["Bazilika", "E", "Ókori római középület (vásárcsarnok, bíróság), amelynek hosszúkás, többhajós alaprajzát később a keresztény templomépítészet is átvette."],
+                ["Betűírás", "E", "Hangjelölő írásrendszer, amelyben egy-egy jel egy mással- vagy magánhangzót jelöl; a föníciaiak fejlesztették ki, ebből alakult ki a görög és a latin ábécé."],
+                ["Biblia", "K", "„Könyvek”; a kereszténység szent könyve, amely a zsidó hagyományon alapuló Ószövetségből és a Jézus életét, tanításait rögzítő Újszövetségből áll."],
+                ["Brahmanizmus / Hinduizmus", "E", "Ősi indiai többistenhívő vallás, amelynek alapja a változtathatatlan kasztrendszer és a lélekvándorlás (reinkarnáció) tana; fő istenei Brahma, Visnu és Síva."],
+                ["Buddhizmus", "E", "A Kr. e. 6. században Gautama Sziddhártha (Buddha) tanításai nyomán született vallás, amely szerint a szenvedés oka a vágy, megszüntetésével pedig elérhető a végső nyugalom, a nirvána."],
+                ["Cenzor", "E", "Ókori római magistratus, aki ötévente elvégezte a polgárok vagyonbecslését, és ez alapján sorolta be őket a politikai jogokat meghatározó vagyoni osztályokba."],
+                ["Circus Maximus", "E", "Az ókori Róma legnagyobb, mintegy 200 ezer néző befogadására alkalmas kocsiversenypályája."],
+                ["Colosseum", "E", "Vespasianus császár idején épült hatalmas római amfiteátrum, amely kb. 55 ezer néző befogadására volt képes."],
+                ["Consul", "K", "A római köztársaság legfőbb végrehajtó és hadvezéri tisztsége; évente két consult választottak, akik vétójoggal korlátozták egymást."],
+                ["Császár", "K", "A római egyeduralkodók címe (Caesar nevéből); elsőként Augustus viselte Kr. e. 27-től."],
+                ["Cserépszavazás", "K", "Kleiszthenész által bevezetett athéni intézmény a zsarnokság (türannisz) megelőzésére: legalább 6000 polgár szavazatával 10 évre száműzhették a hatalmával visszaélő politikust."],
+                ["Demokrácia", "K", "„Népuralom”; az ókori Athénban kialakult politikai rendszer, amelyben a teljes jogú polgárok közvetlenül, a népgyűlésen keresztül döntöttek az állam ügyeiről."],
+                ["Démosz", "K", "Az ókori görög poliszok szabad, de születési előjogokkal nem rendelkező polgársága (köznép), amely Athénban a Kr. e. 5. századra megszerezte a politikai hatalmat."],
+                ["Diaszpóra", "K", "Szétszórtság; szülőföldjéről elűzött vagy elvándorolt népcsoport (különösen a jeruzsálemi templom Kr. u. 70-es lerombolása után szétszóródott zsidóság)."],
+                ["Dictator", "K", "Rendkívüli veszély idején fél évre kinevezett teljhatalmú vezető a római köztársaságban, akit tetteiért nem lehetett felelősségre vonni."],
+                ["Dogma", "E", "Egyházi zsinatokon megfogalmazott, kötelező érvényű hittétel, amelynek tagadása eretnekségnek minősült."],
+                ["Ékírás", "K", "Az ókori Mezopotámiában (sumérok) kialakult, agyagtáblákba nyomott, ék alakú jelekből álló szótag- és fogalomírás."],
+                ["Esküdtbíróság", "E", "Szolón által létrehozott athéni bírói testület, amelynek tagjait a 30 év feletti polgárok közül sorsolták (Periklész korától napidíjat kaptak)."],
+                ["Evangélium", "K", "„Örömhír”; az Újszövetség első négy könyve (Máté, Márk, Lukács, János), amelyek Jézus életét, tanításait, halálát és feltámadását írják le."],
+                ["Fáraó", "K", "Az ókori Egyiptom korlátlan hatalmú, istenként (Ré napisten fiaként) tisztelt uralkodója."],
+                ["Filozófia", "K", "„A bölcsesség szeretete”; az ókori Görögországban (Kr. e. 6. század) született tudományág, amely a világ keletkezését, működését és az emberi lét kérdéseit vizsgálja."],
+                ["Forum Romanum", "E", "Az ókori Róma főtere, a birodalom politikai, igazságszolgáltatási, vallási és kereskedelmi életének központja."],
+                ["Gladiátor", "K", "Az ókori Rómában közönség előtt életre-halálra küzdő, többnyire rabszolga vagy hadifogoly származású harcos."],
+                ["Háziasítás", "K", "Vadon élő állatok szelídítése és tenyésztése, valamint vadnövények termesztésbe vonása a neolitikumban, amely lehetővé tette a letelepedett életmódot."],
+                ["Hieroglifa", "K", "„Szent véset”; az ókori egyiptomiak elsősorban templomok és sírok falán használt kép- és hangjelölő írása."],
+                ["Hunok", "K", "Belső-ázsiai eredetű lovas nomád nép, amely 375-ben elindította a nagy népvándorlást, majd Attila vezetésével az 5. század közepén a Kárpát-medence központtal birodalmat hozott létre."],
+                ["Jeruzsálemi templom", "K", "A zsidó vallás egyetlen szentélye Jeruzsálemben, amelyet Salamon király építtetett a Kr. e. 10. században, és a rómaiak romboltak le Kr. u. 70-ben."],
+                ["Jósda", "K", "Olyan ókori szent hely, ahol a hívők papok közvetítésével az istenek akaratát tudakolták fontos döntések előtt (leghíresebb a delphoi Apollón-jósda)."],
+                ["Kasztrendszer", "K", "Az ókori Indiában kialakult szigorú, örökletes társadalmi tagozódás, amely mereven elválasztotta a társadalmi rétegeket (papok, harcosok, dolgozók, szolgák)."],
+                ["Keresztény vallás", "K", "Jézus Krisztus tanításain alapuló egyistenhívő világvallás, amelynek középpontjában a megváltás és a felebaráti szeretet áll."],
+                ["Keresztség", "K", "A keresztény egyházba való felvételt és az eredendő bűntől való megtisztulást jelképező szentség (vízzel való leöntés vagy alámerítés)."],
+                ["Kínai nagy fal", "K", "Csin Si Huang-ti császár idején (Kr. e. 3. század) elkezdett, több ezer kilométeres északi védelmi rendszer a nomád népek betörései ellen."],
+                ["Légió", "K", "Az ókori római hadsereg alapegysége (kb. 4500–6000 nehézfegyverzetű gyalogos), amely Marius hadseregreformja (Kr. e. 107) után zsoldos haderővé vált."],
+                ["Lélekvándorlás / Reinkarnáció", "E", "A hinduizmus és a buddhizmus tana, amely szerint a lélek a test halála után a tettek (karma) alapján új testben születik újjá."],
+                ["Limes", "K", "A Római Birodalom határait védő, őrtornyokból, erődökből és természetes akadályokból (pl. Duna, Rajna) álló határvédelmi rendszer."],
+                ["Messiás", "K", "„Felkent”, Megváltó; a zsidóság által várt szabadító, akit a keresztények a kereszthalálával az emberiséget megváltó Jézus Krisztusban ismertek fel."],
+                ["Misszió", "K", "„Küldetés”; a vallási tanok (elsősorban a kereszténység) terjesztésére irányuló térítő tevékenység."],
+                ["Monoteizmus (egyistenhit)", "K", "Egyetlen, mindenható Isten létezését hirdető vallási felfogás (zsidó vallás, kereszténység, iszlám)."],
+                ["Múmia", "K", "Az ókori Egyiptomban a túlvilági élet hite miatt bebalzsamozott és gyolcsba tekert holttest."],
+                ["Népgyűlés", "K", "Az ókori görög demokrácia (Athénban az ekklészia) legfőbb döntéshozó szerve, amelyen minden 20 év feletti teljes jogú férfi polgár részt vehetett."],
+                ["Néptribunus", "K", "A plebejusok érdekeinek védelmére létrehozott római tisztség (Kr. e. 494); személye sérthetetlen volt, és vétójoggal megakadályozhatta a patríciusok számára kedvező döntéseket."],
+                ["Népvándorlás", "K", "A 375-ös hun támadással meginduló nagyszabású eurázsiai népmozgás, amely megdöntötte a Nyugatrómai Birodalmat és átalakította Európa etnikai térképét."],
+                ["Nirvána", "E", "A buddhizmusban a vágyak és a szenvedés teljes kioltásával elért végső lelki nyugalom, az újjászületések körforgásából való kiszabadulás állapota."],
+                ["Olümpiai játékok", "K", "Kr. e. 776-tól négyévente Zeusz tiszteletére rendezett összgörög sportverseny Olümpiában, amelynek idejére fegyverszünetet hirdettek."],
+                ["Öntözéses földművelés", "K", "A nagy ókori folyamvölgyekben (Mezopotámia, Egyiptom) csatornák és gátak építésével kialakított intenzív gazdálkodás, amely erős központi államszervezetet igényelt."],
+                ["Ószövetség / Héber Biblia", "K", "A zsidó vallás szent könyve és a keresztény Biblia első része, amely Isten és a választott nép szövetségét írja le (legfontosabb része a Tóra)."],
+                ["Patrícius", "K", "Az ókori Róma ősi, vagyonos földbirtokos nemzetségeinek tagja, akik a királyság és a korai köztársaság idején kizárólagos politikai jogokkal rendelkeztek."],
+                ["Piramis", "K", "Az ókori egyiptomi fáraók gúla alakú, kőből épült monumentális síremléke az Óbirodalom idején (pl. Kheopsz gízai piramisa)."],
+                ["Plebejus", "K", "Az ókori Róma szabad, adózó, de politikai jogokkal eredetileg nem rendelkező köznépe, amely évszázados küzdelemben vívta ki egyenjogúságát."],
+                ["Polgárjog", "K", "Az állam teljes jogú tagját megillető politikai és jogi jogosultságok összessége (pl. Athénban származáshoz kötött, Rómában fokozatosan kiterjesztett)."],
+                ["Politeizmus", "K", "Többistenhit; több isten létezését és tiszteletét valló hitvilág (pl. egyiptomi, görög, római vallás)."],
+                ["Principátus", "E", "Augustus által Kr. e. 27-ben létrehozott burkolt egyeduralmi rendszer Rómában, amely megőrizte a köztársasági intézményeket, de a főhatalmat a „princeps” kezében egyesítette."],
+                ["Próféta", "K", "„Isten szószólója”; az ókori zsidóság körében fellépő vallási tanító, aki Isten akaratát közvetítette és ostorozta a nép bűneit."],
+                ["Provincia", "K", "Róma által meghódított, Itálián kívüli tartomány, amelyet római helytartó kormányzott és adófizetésre köteleztek."],
+                ["Püspök", "K", "A keresztény egyházmegye élén álló egyházi vezető, az apostolok utóda."],
+                ["Rabszolga", "K", "Személyes szabadságától megfosztott, más tulajdonában lévő, tárgyként kezelt ember, aki az antik gazdaság egyik fő munkaerejét adta."],
+                ["Senatus", "K", "„Vének tanácsa”; a római köztársaság legfontosabb, patríciusokból álló tanácsadó és törvényhozó testülete."],
+                ["Szofizmus", "E", "A Kr. e. 5. századi Athénban kialakult bölcseleti irányzat, amely az érveléstechnikát tanította és az abszolút igazságok megismerhetőségét vitatta."],
+                ["Sztratégosz", "K", "Az ókori Athénban sorsolás helyett választott tízfős hadvezéri testület tagja, aki jelentős politikai befolyással is bírt (pl. Periklész)."],
+                ["Taoizmus", "E", "Lao-ce nevéhez fűződő ókori kínai vallásfilozófia, amely a világtörvénnyel (tao) való harmonikus együttélést és a cselekvésmentességet hirdeti."],
+                ["Tízparancsolat", "K", "A zsidó és a keresztény vallás legfőbb erkölcsi és vallási törvénygyűjteménye, amelyet Mózes kapott Istentől a Sínai-hegyen."],
+                ["Triumvirátus", "E", "„Három férfi szövetsége”; informális politikai hatalmi szövetség a római köztársaság válságának idején (I.: Caesar, Pompeius, Crassus; II.: Octavianus, Antonius, Lepidus)."],
+                ["Türannisz", "E", "Zsarnoki egyeduralom az ókori görög poliszokban, amely az arisztokrácia és a démosz harcát kihasználva jött létre (pl. Peiszisztratosz Athénban)."],
+                ["Újraelosztás (redisztribúció)", "E", "Az ókori keleti despotizmusok gazdasági rendszere, amelyben a megtermelt javakat az állam begyűjti, majd központilag osztja vissza a társadalomnak."],
+                ["Újszövetség", "K", "A keresztény Biblia második része, amely az evangéliumokat, az Apostolok cselekedeteit, az apostoli leveleket és a Jelenések könyvét tartalmazza."],
+                ["Úrvacsora", "K", "Jézus utolsó vacsorájára emlékező keresztény szertartás (szentség), amelyben a kenyér és a bor Krisztus testét és vérét jelképezi."],
+                ["Városállam / Polisz", "K", "Egy városból és a hozzá tartozó környező vidékekből álló önálló, szuverén államalakulat az ókori Görögországban és Mezopotámiában."],
+                ["Zsidó vallás", "K", "Az első tartósan fennmaradt egyistenhívő (monoteista) vallás, amely a Tóra törvényeinek megtartásán és az Istennel kötött szövetségen alapul."],
+                ["Zsinagóga", "E", "A zsidó vallású közösségek ima-, tanulási és gyülekezőhelye."],
+                ["Zsinat", "K", "A keresztény egyház püspökeinek gyűlése, amely hittételekről (dogmákról) és egyházfegyelmi kérdésekről dönt (első egyetemes zsinat: Nicea, 325)."]
+            ],
+            2: [
+                ["Aranyforint", "K", "I. Károly (Károly Róbert) által 1325-ben firenzei mintára veretett értékálló magyar aranypénz."],
+                ["Avarok", "K", "Belső-ázsiai eredetű nomád nép, amely a 6. század második felétől a 9. század elejéig erős birodalmat tartott fenn a Kárpát-medencében."],
+                ["Bán", "E", "A középkori Magyar Királyság déli határterületeinek (bánságok, pl. Horvátország, Szlavónia, Macsó) teljhatalmú királyi kormányzója és katonai parancsnoka."],
+                ["Bandérium", "K", "A középkori Magyarországon a főurak és főpapok által saját zászlójuk alatt kiállított és vezetett katonai csapat."],
+                ["Bányaváros", "K", "Nemesfém- és sóbányászat révén meggazdagodott, királyi kiváltságokkal rendelkező középkori település (pl. Körmöcbánya, Selmecbánya)."],
+                ["Bencés rend", "K", "Nursiai Szent Benedek által 529-ben alapított első nyugati szerzetesrend; jelmondata: „Ora et labora” („Imádkozzál és dolgozzál!”)."],
+                ["Céh", "K", "Azonos mesterséget űző középkori városi kézművesek érdekvédelmi szervezete, amely szabályozta a termelést, a minőséget, az árakat és a versenyt."],
+                ["Cölibátus", "K", "A katolikus papok és szerzetesek számára kötelező nőtlenségi fogadalom, amelyet a 11. századi clunyi egyházi reformok szilárdítottak meg."],
+                ["Corvina", "K", "Hunyadi Mátyás híres budai könyvtárának (Bibliotheca Corviniana) díszes, kézzel írott reneszánsz kódexe."],
+                ["Despotizmus", "E", "Korlátlan egyeduralmi forma (főként keleti birodalmakban), amelyben az uralkodó az ország minden földjének és lakosának kizárólagos ura."],
+                ["Dzsihád", "E", "„Erőfeszítés”, szent háború; az iszlám vallásban a hit védelméért és terjesztéséért folytatott küzdelem."],
+                ["Egyházmegye", "K", "Egy püspök irányítása alá tartozó területi egyházi közigazgatási egység."],
+                ["Ellenállási záradék", "E", "Az 1222-es Aranybulla 31. cikkelye, amely feljogosította a főurakat és a püspököket a királlyal szembeni fegyveres ellenállásra, ha az megszegné a törvényeket."],
+                ["Eretnekség", "K", "A hivatalos egyházi dogmáktól eltérő, tévtannak minősített vallási nézet a középkorban (pl. valdensek, albigensek)."],
+                ["Érsekség", "K", "Több egyházmegyét (püspökséget) összefogó egyházi tartomány élén az érsekkel; az önálló egyházszervezet alapja (pl. Esztergom, Kalocsa)."],
+                ["Familiaritás", "E", "A hűbériség sajátos magyarországi formája, amelyben a köznemes (familiáris) birtokadomány helyett főként pénzbeli juttatásért és védelemért szolgált egy nagybirtokost."],
+                ["Fejedelem", "K", "Törzsszövetség vagy kisebb önálló állam (pl. Erdélyi Fejedelemség) élén álló uralkodó."],
+                ["Fekete sereg", "K", "Hunyadi Mátyás állandó, ütőképes, nehézlovasságból, gyalogságból és tüzérségből álló zsoldos hadserege."],
+                ["Ferences rend", "K", "Assisi Szent Ferenc által 1209-ben alapított kolduló szerzetesrend, amely a szegénységet, az alázatot és a városi nép közötti prédikálást hirdette."],
+                ["Feudalizmus / Hűbériség", "K", "A középkori Nyugat-Európa társadalmi és politikai rendszere, amelyben a hűbérúr hűségért és katonai szolgálatért földbirtokot (feudum) adományozott a hűbéresnek."],
+                ["Finnugor", "K", "Az uráli nyelvcsalád legnagyobb ága, amelybe a magyar nyelv is tartozik (rokon nyelvei pl. a finn, az észt, a hanti és a manysi)."],
+                ["Földesúr", "K", "Nagy földbirtokkal és földesúri joghatósággal rendelkező egyházi vagy világi nagybirtokos, aki a jobbágyai felett ítélkezett és adót szedett tőlük."],
+                ["Fő- és köznemes", "K", "A nemesség vagyoni és hatalmi tagozódása a 13–14. századtól: a főnemesek (bárók) országos tisztségeket és hatalmas birtokokat birtokoltak, a köznemesek a vármegyékben élő kis- és középbirtokosok voltak."],
+                ["Füstpénz", "K", "Hunyadi Mátyás által 1467-ben a kapuadó helyett bevezetett egyenes adó, amelyet már nem jobbágytelkenként, hanem háztartásonként („kéményenként”) szedtek be."],
+                ["Gótikus stílus", "K", "A 12–15. század építészeti és képzőművészeti stílusa; jellemzői a csúcsív, a támpillérek, a magas, vékony falak, a nagy színes üvegablakok és a rózsaablak."],
+                ["Honfoglalás", "K", "A magyar törzsszövetség betelepülése és berendezkedése a Kárpát-medencében Álmos és Árpád vezetésével (895–900/907)."],
+                ["Honorbirtok", "E", "Olyan királyi birtok és vár, amelyet az Anjou-korban egy-egy országos méltóság viselője csak hivatala betöltésének idejére kapott használatra."],
+                ["Hospes (vendégtelepes)", "K", "Külföldről (főként német, vallon, olasz területekről) behívott, kiváltságokkal letelepített telepes, aki fejlettebb mezőgazdasági és kézműves kultúrát hozott magával."],
+                ["Hűbérúr", "E", "A hűbéri láncban az a földbirtokos (legfőképpen a király), aki hűségeskü és katonai szolgálat fejében hűbérbirtokot adományoz vazallusának."],
+                ["Inkvizíció", "K", "A 13. században az eretnekmozgalmak felkutatására és megbüntetésére létrehozott egyházi bíróság."],
+                ["Ispán", "K", "A királyi vármegye élén álló, a király által kinevezett tisztségviselő, aki a várispánság katonai, bírói és adószedői feladatait irányította."],
+                ["Iszlám", "K", "„Odaadás Istennek”; Mohamed próféta által a 7. században alapított egyistenhívő világvallás (Allah az egyetlen Isten, Mohamed az ő prófétája)."],
+                ["Janicsár", "K", "Az Oszmán Birodalom elit zsoldos gyalogságának katonája, akiket gyermekadó (devsirme) révén elszakított keresztény fiúkból neveltek fanatikus muszlim harcosokká."],
+                ["Jobbágy", "K", "A földesúr birtokán élő, személyében szabad, de a használatra kapott telek fejében adókkal (terményadó, kilenced, tized) és robottal tartozó paraszt."],
+                ["Kabarok", "K", "A Kazár Kaganátusból kivált, a honfoglalás előtt a magyar törzsszövetséghez nyolcadik törzsként csatlakozott török nyelvű népcsoport."],
+                ["Kalandozások", "K", "A 9–10. századi magyarok zsákmányszerző és szövetségesi hadjáratai Nyugat- és Dél-Európa ellen (955-ben az augsburgi vereség zárta le nyugaton)."],
+                ["Kalifa", "K", "„Utód”; Mohamed próféta után az iszlám közösség és az Arab Birodalom legfőbb vallási és világi vezetője."],
+                ["Kancellária", "K", "A királyi oklevelek kiállításával és a külügyek intézésével foglalkozó királyi hivatal (Magyarországon III. Béla szervezte meg 1181-ben)."],
+                ["Káptalan", "E", "Székesegyházi vagy társaskáptalani papi testület, amely az egyházmegye irányításában segítette a püspököt, és hiteleshelyként okleveleket is kiállított."],
+                ["Kapuadó", "K", "I. Károly által 1336-ban bevezetett egyenes adó, amelyet minden olyan jobbágyporta után fizettek, amelynek kapuján egy megrakott szénásszekér befért."],
+                ["Katolikus (Római katolikus egyház)", "K", "„Egyetemes”; a római pápa vezetése alatt álló nyugati keresztény egyház."],
+                ["Képes Krónika", "K", "Kálti Márk által 1358 körül Nagy Lajos udvarában írt, gazdagon illusztrált latin nyelvű magyar történeti krónika."],
+                ["Keresztes hadjáratok", "K", "A 11–13. században a Szentföld (Jeruzsálem) muszlim uralom alóli felszabadítására indított nyugat-európai lovagi hadjáratok."],
+                ["Kettős honfoglalás elmélete", "K", "László Gyula régész elmélete, amely szerint a magyarok két hullámban (670 körül a késő avarokkal, majd 895-ben Árpád vezetésével) vették birtokba a Kárpát-medencét."],
+                ["Kettős kereszt", "K", "Bizánci eredetű keresztény szimbólum, amely III. Béla korától a magyar királyi hatalom és címer egyik legfontosabb jelképe lett."],
+                ["Kilenced", "K", "I. (Nagy) Lajos 1351-es törvényében egységesített földesúri terményadó: a jobbágy termésének az egyházi tized levonása után maradt részének egytizede."],
+                ["Király", "K", "Örökletes vagy választott egyeduralkodó a monarchikus államformában, a világi hatalom legfőbb birtokosa."],
+                ["Királyi és nemesi vármegye", "E", "A Szent István által szervezett királyi birtokközpontú vármegye a 13. században a birtokadományozások nyomán a nemesség önkormányzati szervévé (nemesi vármegyévé) alakult át."],
+                ["Kiváltság (privilégium)", "K", "Valamely személyt, társadalmi réteget vagy várost megillető különleges jog vagy mentesség (pl. nemesi adómentesség)."],
+                ["Kódex", "K", "A könyvnyomtatás feltalálása előtt kézzel írott, gyakran miniatúrákkal és iniciálékkal díszített, pergamenre vagy papírra készült könyv."],
+                ["Kolduló rend", "E", "A 13. században (városiasodás idején) alakult szerzetesrend (pl. ferencesek, domonkosok), amely elutasította a vagyonszerzést, és adományokból élt."],
+                ["Kolostor", "K", "A szerzetesek zárt közösségi életére szolgáló épületegyüttes, amely a középkorban a művelődés, a könyvmásolás és a gazdálkodás központja is volt."],
+                ["Korán", "K", "Az iszlám vallás 114 szúrából (fejezetből) álló szent könyve, amely Mohamed próféta kinyilatkoztatásait tartalmazza."],
+                ["Kormányzó", "K", "A kiskorú vagy távollévő uralkodó helyett az országot ideiglenesen irányító főméltóság (pl. Hunyadi János 1446–1453 között)."],
+                ["Kunok", "K", "Török nyelvű nomád nép, amelynek a mongolok elől menekülő csoportjait IV. Béla telepítette le a Duna–Tisza közén és a Tiszántúlon."],
+                ["Legenda", "E", "Szentek életét, csodatételeit és vértanúságát bemutató középkori egyházi irodalmi műfaj."],
+                ["Lovag", "K", "Nehézfegyverzetű középkori lovas katona, aki sajátos erkölcsi kódex (lovagi erények: hűség, bátorság, gyengék védelme) szerint élt."],
+                ["Magna Carta Libertatum", "E", "„Nagy Szabadságlevél”; Földnélküli János angol király által 1215-ben kiadott oklevél, amely korlátozta a királyi önkényt és rögzítette a nemesség és a városok jogait."],
+                ["Magyar Nagyfejedelemség", "E", "A honfoglaló magyar törzsszövetség által a 9–10. században a Kárpát-medencében létrehozott államalakulat az államalapításig."],
+                ["Majorság", "K", "A földesúr saját kezelésében lévő birtokrész, amelyet a jobbágyok ingyenmunkával (robottal) műveltek meg."],
+                ["Mezőváros", "K", "Földesúri joghatóság alatt álló, városfallal nem rendelkező, de vásártartási joggal és egy összegű adózással bíró mezőgazdasági-kereskedelmi település."],
+                ["Nádor", "K", "A középkori Magyarország legmagasabb világi méltósága, a király helyettese, országbíró és a kiskorú uralkodó gyámja."],
+                ["Nagy pestisjárvány", "K", "1347–1353 között Európán végigsöprő, a lakosság mintegy harmadát elpusztító járvány („fekete halál”), amely súlyos munkaerőhiányt és gazdasági átalakulást okozott."],
+                ["Nemes", "K", "Születési előjogokkal (adómentesség, csak a király ítélkezhet felette, hadkötelezettség) rendelkező szabad földbirtokos a rendi társadalomban."],
+                ["Ortodox egyház", "K", "„Igazhitű”; az 1054-es egyházszakadással (szkizma) létrejött, a konstantinápolyi pátriárka vezetése alatt álló keleti keresztény egyház."],
+                ["Ősiség", "E", "I. (Nagy) Lajos 1351-es törvénye, amely megtiltotta a nemesi birtok szabad elidegenítését: örökös nélkül a birtok a nemzetségre, annak kihalásával a koronára szállt."],
+                ["Pápa", "K", "Róma püspöke, Szent Péter utóda, a római katolikus egyház legfőbb feje és az Egyházi Állam uralkodója."],
+                ["Pátriárka", "E", "A keleti (ortodox) egyház legmagasabb rangú egyházi méltósága (pl. konstantinápolyi pátriárka)."],
+                ["Perszonálunió", "K", "Két vagy több független állam olyan kapcsolata, amelyben az országok külön törvényekkel és kormányzattal működnek, de közös az uralkodójuk (pl. magyar–horvát, 1102)."],
+                ["Polgár", "K", "A középkori városok önkormányzattal és kiváltságokkal rendelkező, iparral és kereskedelemmel foglalkozó szabad lakója."],
+                ["Primogenitúra", "E", "Elsőszülöttségi öröklési rend, amely szerint a trónt vagy a családi birtokot az uralkodó/birtokos legidősebb fia örökli."],
+                ["Regálé", "K", "Királyi felségjogon szedett jövedelem a középkorban (pl. pénzverés, vámok, bányabér, sómonopólium)."],
+                ["Rend", "K", "Azonos jogokkal, kiváltságokkal és érdekekkel rendelkező társadalmi csoport a középkori és kora újkori Európában (papság, nemesség, polgárság)."],
+                ["Rendi monarchia", "K", "Olyan államforma, amelyben az uralkodó a rendekkel (nemesség, papság, polgárság) megosztva, a rendi gyűlések beleegyezésével kormányoz."],
+                ["Rendi országgyűlés", "K", "A rendek képviselőiből álló törvényhozó gyűlés, amely az uralkodóval együtt döntött az adókról, az újoncokról és a törvényekről."],
+                ["Rendkívüli hadiadó", "K", "Eredetileg csak háború esetén, az országgyűlés engedélyével kivetett adó, amelyet Hunyadi Mátyás évente rendszeresen (gyakran kétszer is) beszedetett."],
+                ["Reneszánsz", "K", "„Újjászületés”; a 14–16. századi Itáliából kiinduló művészeti és szellemi irányzat, amely az antik görög–római kultúra eszményeihez nyúlt vissza."],
+                ["Robot", "K", "A jobbágy ingyenes munkaszolgáltatása a földesúr saját kezelésű birtokán (majorságában) vagy a várépítéseknél."],
+                ["Román stílus", "K", "A 11–12. századi Nyugat- és Közép-Európa építészeti stílusa; jellemzői a vastag falak, a félköríves ablakok és kapuk (bélletes kapu), valamint a dongaboltozat."],
+                ["Rovásírás", "K", "A honfoglaló magyarság és a székelyek által használt, fába vagy kőbe rótt, jobbról balra haladó hangjelölő írásrendszer."],
+                ["Sarkalatos nemesi jogok", "K", "Az Aranybullában (1222) és az 1351-es törvényekben rögzített legfőbb nemesi kiváltságok: személyes szabadság, adómentesség, csak a király ítélkezhet felettük, ellenállási jog."],
+                ["Skolasztika", "E", "A középkori egyetemek tudományos módszere és filozófiája, amely a keresztény hitigazságokat a logika és az arisztotelészi filozófia segítségével igyekezett bizonyítani (pl. Aquinói Szent Tamás)."],
+                ["Szabad királyi város", "K", "Közvetlenül a király fennhatósága alá tartozó, városfallal körülvett település, amely önkormányzattal, bíró- és plébánosválasztási joggal, valamint egy összegű adózással bírt."],
+                ["Szászok", "K", "A 12–13. században Magyarországra (Erdélybe és a Szepességbe) betelepített német nyelvű hospesek, akik kollektív kiváltságokat (Andreanum, 1224) kaptak."],
+                ["Székelyek", "K", "Délkelet-Erdélyben letelepített magyar nyelvű határőrző népcsoport, amely katonai szolgálatai fejében kollektív nemesi kiváltságokat élvezett."],
+                ["Szekérvár", "K", "A huszita háborúkban kialakult védekező harcmodor, amelyben a lánccal összekapcsolt harci szekerekről puskások és számszeríjászok verték vissza a lovassági rohamokat."],
+                ["Szent", "K", "Az egyház által példaértékű hite vagy vértanúsága miatt hivatalosan elismert és tisztelt személy."],
+                ["Szent Korona", "K", "A magyar királyok koronázási ékszere, amely két részből (corona graeca és corona latina) áll; érvényes királykoronázást csak ezzel lehetett végrehajtani."],
+                ["Szent Korona-tan", "K", "A 14–15. században kialakult magyar államelmélet, amely szerint a főhatalom forrása maga a Szent Korona, amelynek tagja a király (a fej) és a nemesség (a tagok)."],
+                ["Szerviens", "E", "„Királyi szolga”; közvetlenül a királynak katonai szolgálattal tartozó szabad birtokos réteg, amelyből a 13. században kialakult a köznemesség."],
+                ["Szerzetes", "K", "Világi élettől visszavonuló, szegénységi, tisztasági és engedelmességi fogadalmat tevő egyházi személy."],
+                ["Szpáhi", "K", "Az Oszmán Birodalom nehézfegyverzetű lovas katonája, aki katonai szolgálatáért nem örökölhető szolgálati birtokot (timár) kapott a szultántól."],
+                ["Szultán", "K", "Az Oszmán Birodalom korlátlan hatalmú világi és vallási (kalifa) uralkodója."],
+                ["Tatárok / Mongolok", "K", "Dzsingisz kán által egyesített belső-ázsiai lovas nomád birodalom harcosai, akik Batu kán vezetésével 1241–1242-ben feldúlták Magyarországot."],
+                ["Tized", "K", "Szent István által elrendelt egyházi adó: minden termény és szaporulat egytizedét az egyháznak kellett beszolgáltatni."],
+                ["Törzs", "K", "Vérségi vagy közös származási alapon szerveződő, nemzetségekből álló őskori és népvándorlás kori társadalmi egység."],
+                ["Uradalom", "K", "A középkori földesúr birtokkomplexuma, amely a földesúri kezelésű majorságból és a jobbágyok által művelt jobbágytelkekből állt."],
+                ["Úriszék", "E", "A földesúr bírósága, amely a birtokán élő jobbágyok peres és büntetőügyeiben ítélkezett."],
+                ["Vármegye", "K", "Magyarország történeti területi-közigazgatási egysége, amelyet Szent István alapított a királyi várak köré szervezve."],
+                ["Vazallus", "E", "Hűbéres; az a nemes, aki hűségeskü és katonai szolgálat fejében hűbérbirtokot kapott hűbérurától."],
+                ["Végvár (végvárrendszer)", "K", "Az Oszmán Birodalom terjeszkedése ellen az ország déli határán (később a Hódoltság mentén) kiépített, egymást támogató erődítmények láncolata."],
+                ["Vérszerződés", "K", "A krónikás hagyomány szerint Etelközben a hét magyar törzs vezére által kötött szövetség, amely Álmost és utódait választotta örökös fejedelemmé."],
+                ["Zsoldos", "K", "Fizetségért (zsoldért) harcoló hivatásos katona, aki a késő középkorban felváltotta a nemesi és hűbéri seregeket."]
+            ],
+            3: [
+                ["Abszolutizmus", "K", "Olyan kormányzati forma, amelyben az uralkodó a rendi gyűlések mellőzésével, a hadseregre és a hivatalnokszervezetre támaszkodva korlátlan hatalmat gyakorol (pl. XIV. Lajos)."],
+                ["Alkotmány", "K", "Egy állam alapvető jogrendjét, az államszervezet működését és az állampolgárok alapvető jogait és kötelességeit rögzítő alaptörvény (írott/kartális vagy történeti)."],
+                ["Alkotmányos monarchia", "K", "Olyan államforma, amelyben az uralkodó hatalmát az alkotmány és a parlament korlátozza („a király uralkodik, de nem kormányoz”; pl. Anglia 1689 után)."],
+                ["Amnesztia", "K", "Közkegyelem; a hatalom által hirdetett büntetlenség, amely mentesíti a korábbi felkelőket vagy politikai elítélteket a felelősségre vonás alól (pl. az 1711-es szatmári békében)."],
+                ["Anglikán", "K", "VIII. Henrik angol király által 1534-ben alapított protestáns államegyház, amelynek feje az uralkodó, szertartásaiban viszont sok katolikus elemet megőrzött."],
+                ["Árforradalom", "K", "A 16. századi Európában az amerikai nemesfémek tömeges beáramlása és a népességnövekedés miatt bekövetkezett tartós, jelentős áremelkedés (infláció)."],
+                ["Bank", "K", "Pénzügyi közvetítő intézmény, amely betéteket gyűjt, hiteleket nyújt és lebonyolítja a pénzforgalmat; a kora újkori kapitalizmus egyik kulcsintézménye."],
+                ["Barokk", "K", "A 16. század végétől a 18. század közepéig uralkodó, a katolikus megújuláshoz kötődő művészeti stílus; jellemzője a pompa, a mozgalmasság és a monumentális díszítettség."],
+                ["Belső vándorlás", "K", "A 18. századi Magyarországon a túlnépesedett északi és nyugati vármegyékből a török hódoltság alatt elnéptelenedett Alföldre irányuló lakosságmozgás."],
+                ["Bérmunkás", "K", "Termelőeszközökkel nem rendelkező munkás, aki munkaerejét bérért adja el a manufaktúra vagy gyár tulajdonosának."],
+                ["Betelepítés", "K", "A 18. században a Habsburg-udvar és a magyar nagybirtokosok által szervezett népmozgás, amellyel főként német (sváb) telepeseket hoztak az elnéptelenedett területekre."],
+                ["Bevándorlás", "K", "A 18. századi Magyarországra irányuló spontán, szervezetlen népességbeáramlás (főként románok, szerbek és szlovákok költözése a környező területekről)."],
+                ["Elektori rendszer", "E", "Közvetett választási rendszer (pl. az amerikai elnökválasztáson), amelyben a polgárok elektorokat (választóembereket) választanak, és ők szavaznak a jelöltekre."],
+                ["Ellenreformáció", "K", "A katolikus egyház és a katolikus uralkodók erőszakos vagy állami eszközökkel folytatott küzdelme a reformáció visszaszorítására."],
+                ["Elnök", "K", "A köztársasági államforma államfője; a prezidenciális köztársaságban (pl. USA) egyben a végrehajtó hatalom vezetője is."],
+                ["Evangélikus", "K", "Luther Márton tanításait követő protestáns felekezet („Sola Scriptura” – egyedül a Szentírás; hit általi megigazulás)."],
+                ["Felvilágosodás", "K", "A 17–18. században kibontakozó szellemi-filozófiai irányzat, amely az emberi értelemre, a tudományra, a jogegyenlőségre és a népfelség elvére építve bírálta a feudális rendet."],
+                ["Felvilágosult abszolutizmus", "K", "A 18. századi uralkodói politika (pl. Mária Terézia, II. József), amely korlátlan hatalommal, rendeletekkel, de a felvilágosodás szellemében hajtott végre modernizációs reformokat."],
+                ["Forradalom", "K", "A fennálló társadalmi és politikai rendszer gyors, gyökeres és gyakran erőszakos átalakítása (pl. az 1789-es francia forradalom)."],
+                ["Görögkatolikus", "E", "A római pápa fennhatóságát elismerő, de a keleti (bizánci) szertartásrendet és liturgiát megtartó keresztény egyház (17–18. századi uniók révén alakult ki a ruszinok és románok körében)."],
+                ["Gyarmat", "K", "Más állam által meghódított, politikai függetlenségétől megfosztott és gazdaságilag kizsákmányolt tengerentúli terület."],
+                ["Hajdúszabadság", "K", "Bocskai István által 1605-ben a hajdúkatonáknak adományozott kollektív nemesi kiváltság és letelepedési jog a Hajdúság városaiban."],
+                ["Három rendi nemzet", "E", "Az Erdélyi Fejedelemség politikai jogokkal rendelkező kiváltságos csoportjai (az 1437-es kápolnai unió alapján): a magyar nemesség, a székelyek és a szászok."],
+                ["Hatalmi ágak megosztása", "K", "Montesquieu által megfogalmazott demokratikus alapelv, amely szerint a törvényhozó, a végrehajtó és a bírói hatalmat egymástól független szervek gyakorolják."],
+                ["Helytartótanács", "E", "III. Károly által 1723-ban létrehozott legfőbb magyarországi kormányszerv (székhelye Pozsony, majd Buda), amely közvetlenül a királynak volt alárendelve."],
+                ["Hódoltság (török hódoltság)", "K", "Magyarország középső és déli területei, amelyek 1541 (Buda eleste) és a 17. század vége között az Oszmán Birodalom fennhatósága alá tartoztak."],
+                ["Infláció", "K", "Pénzromlás; a pénz vásárlóerejének csökkenése és az árszínvonal tartós emelkedése."],
+                ["Jakobinus", "K", "A francia forradalom leginkább radikális kispolgári politikai csoportja (vezetője Robespierre), amely 1793–1794-ben véres diktatúrát épített ki."],
+                ["Jezsuiták", "K", "Loyolai Szent Ignác által 1540-ben alapított szerzetesrend (Jézus Társasága), amely a magas színvonalú oktatással és térítéssel a katolikus megújulás élharcosa volt."],
+                ["Kapitalizmus", "K", "A magántulajdonon, a szabad piaci versenyen, a bérmunkán és a tőkebefektetésen alapuló gazdasági rendszer."],
+                ["Katolikus megújulás", "K", "A katolikus egyház belső reformfolyamata (tridenti zsinat, 1545–1563), amely tisztázta a hitelveket, javította a papképzést és új szerzetesrendeket hozott létre."],
+                ["Kettős adóztatás", "K", "A török hódoltság peremvidékén élő jobbágyok súlyos terhe, akiknek az oszmán hatalom mellett elmenekült egykori magyar földesuraiknak és a katolikus egyháznak is adózniuk kellett."],
+                ["Kettős vámhatár", "K", "Mária Terézia 1754-es vámrendelete, amely a Habsburg Birodalom külső határán védővámot, Magyarország és az örökös tartományok között pedig belső vámhatárt vont, rögzítve a birodalmi munkamegosztást."],
+                ["Kontinentális zárlat", "E", "Napóleon által 1806-ban elrendelt kereskedelmi blokád Nagy-Britannia ellen, amely megtiltotta az európai országoknak a britekkel való kereskedést."],
+                ["Köztársaság", "K", "Olyan államforma, amelyben az államfő (elnök) nem öröklés, hanem választás útján, meghatározott időre nyeri el tisztségét (pl. az Amerikai Egyesült Államok)."],
+                ["Kuruc", "K", "A 17–18. század fordulóján a Habsburg-abszolutizmus ellen harcoló magyar felkelők (Thököly Imre, majd II. Rákóczi Ferenc katonái) elnevezése."],
+                ["Labanc", "K", "A kuruc szabadságharcok idején a Habsburg-udvarhoz hű magyar előkelők és császári katonák gúnyneve."],
+                ["Magyar Kancellária", "E", "Bécsben működő kormányszerv, amely a király Magyarországot érintő rendeleteit és okleveleit készítette elő."],
+                ["Manufaktúra", "K", "„Kézzel készített”; munkamegosztáson és bérmunkán alapuló kora újkori nagyüzem, amelyben a munkások egy-egy részfolyamatot végeztek."],
+                ["Merkantilizmus", "E", "A 17–18. századi abszolutista államok gazdaságpolitikája, amely a nemesfémkészlet növelésére, a kivitel támogatására, a behozatal védővámokkal való korlátozására és a hazai ipar fejlesztésére törekedett."],
+                ["Miniszterelnök", "K", "A parlamentáris rendszerekben a végrehajtó hatalmat gyakorló kormány feje (elsőként Nagy-Britanniában alakult ki a 18. században)."],
+                ["Nantes-i ediktum", "K", "IV. Henrik francia király 1598-as rendelete, amely lezárta a francia vallásháborúkat és szabad vallásgyakorlatot biztosított a protestáns hugenottáknak (XIV. Lajos 1685-ben visszavonta)."],
+                ["Népfelség", "K", "Rousseau által megfogalmazott államelméleti elv, amely szerint minden állami hatalom kizárólagos forrása a nép."],
+                ["Nyelvrendelet", "K", "II. József 1784-es rendelete, amely a latin helyett a németet tette meg a Habsburg Birodalom és Magyarország hivatalos államnyelvévé."],
+                ["Örökös jobbágyság", "K", "A 16–17. században Kelet-Közép-Európában (így Magyarországon 1514 után) kialakult jobbágyi állapot, amely megvonta a szabad költözés jogát, és a jobbágyot örökösen a földesúr birtokához kötötte."],
+                ["Predesztináció", "E", "Eleve elrendelés; Kálvin János tanítása, amely szerint Isten már születése előtt eldöntötte, hogy az ember üdvözül vagy elkárhozik."],
+                ["Presbiter", "E", "A református egyházközség élén a lelkész mellett álló, a gyülekezet által választott világi elöljáró."],
+                ["Protestáns", "K", "A 16. századi reformáció során a katolikus egyházból kivált keresztény irányzatok (evangélikus, református, anglikán, unitárius) összefoglaló neve."],
+                ["Ratio Educationis", "K", "Mária Terézia által 1777-ben kiadott oktatási rendelet, amely állami felügyelet alá vonta és egységesítette a magyarországi iskolarendszert."],
+                ["Reformáció", "K", "Luther Márton 1517-es fellépésével indult vallási megújulási mozgalom, amely a Biblia kizárólagos tekintélyét hirdette, és a nyugati kereszténység szakadásához vezetett."],
+                ["Református", "K", "Kálvin János tanításait követő protestáns felekezet (predesztináció, díszítetlen templomok, presbiteri egyházszervezet)."],
+                ["Rekatolizáció", "E", "A protestáns hitre tért lakosság és főúri családok visszatérítése a katolikus egyházba a 17–18. században."],
+                ["Részvény", "K", "Tulajdonosi részesedést megtestesítő értékpapír, amelynek tulajdonosa a befektetett tőke arányában részesedik a vállalat nyereségéből (osztalék)."],
+                ["Svábok", "E", "A 18. században a török kiűzése után Magyarországra (pl. Bánát, Tolna–Baranya, Buda környéke) betelepített katolikus délnémet lakosság."],
+                ["Szabadságharc", "K", "Egy nép vagy nemzet által az idegen elnyomás lerázásáért és a függetlenség kivívásáért vívott fegyveres küzdelem."],
+                ["Szent Liga", "E", "XI. Ince pápa kezdeményezésére 1684-ben alakult törökellenes katonai szövetség (Habsburg Birodalom, Lengyelország, Velence, majd Oroszország), amely kiűzte a törököt Magyarországról."],
+                ["Társadalmi szerződés", "K", "A felvilágosodás államelmélete (Locke, Rousseau), amely szerint az állam az emberek közös megegyezésével jött létre jogaik védelmére, és ha ezzel visszaél, a népnek joga van leváltani."],
+                ["Tőke", "K", "A termelésbe vagy vállalkozásba haszonszerzés céljából befektetett pénz, termelőeszköz vagy szellemi érték."],
+                ["Tőkés", "K", "A termelőeszközök (manufaktúra, gyár, bank) és a befektetett pénztőke tulajdonosa a kapitalista gazdaságban."],
+                ["Tőzsde", "K", "Helyettesíthető áruk és értékpapírok (részvények, kötvények) nyilvános, koncentrált adásvételének helyszíne."],
+                ["Trónfosztás", "K", "Az uralkodó megfosztása királyi hatalmától és trónöröklési jogától (Magyarországon először 1707-ben az ónodi országgyűlésen)."],
+                ["Türelmi rendelet", "K", "II. József 1781-es rendelete, amely szabad vallásgyakorlatot és hivatalviselési jogot biztosított a protestánsoknak és a görögkeletieknek."],
+                ["Udvari Haditanács", "E", "I. Ferdinánd által 1556-ban Bécsben felállított központi kormányszerv, amely a Habsburg Birodalom hadügyeit és a magyarországi végvárrendszert is irányította."],
+                ["Újszerzeményi jog", "E", "A Habsburg-udvar elve a török kiűzése után: a visszafoglalt magyar területeket fegyverrel szerzett tartománynak tekintette, így a volt birtokosok csak igazolás és váltságdíj (fegyverváltság) ellenében kaphatták vissza földjeiket."],
+                ["Unitárius", "K", "Szentháromság-tagadó (antitrinitárius) protestáns irányzat, amely az egyetlen oszthatatlan Istent vallja; Erdélyben 1568-ban (tordai országgyűlés) törvényesítették."],
+                ["Úrbéri rendelet (Urbárium)", "K", "Mária Terézia 1767-es rendelete, amely országosan egységesen szabályozta a jobbágytelek nagyságát és a földesúri szolgáltatások felső határát."],
+                ["Vallási türelem", "K", "Több vallásfelekezet békés egymás mellett élését és szabad vallásgyakorlatát biztosító állami berendezkedés (pl. az 1568-as tordai vallásbéke Erdélyben)."],
+                ["Világkereskedelem", "K", "A nagy földrajzi felfedezések nyomán kialakult, Európát, Amerikát, Afrikát és Ázsiát összekötő globális árucsere-hálózat."],
+                ["Vilajet", "E", "Az Oszmán Birodalom legnagyobb közigazgatási tartománya, élén a beglerbéggel vagy pasával (Magyarországon elsőként a budai vilajet jött létre 1541-ben)."]
+            ],
+            4: [
+                ["Alispán", "E", "A reformkori nemesi vármegye választott tisztviselője, aki a főispán helyetteseként a megye tényleges közigazgatását irányította."],
+                ["Általános választójog", "K", "Olyan választási rendszer, amelyben minden nagykorú állampolgár vagyoni, műveltségi vagy nemi korlátozás (cenzus) nélkül szavazhat."],
+                ["Alsó- és felsőtábla", "K", "A magyar rendi országgyűlés két kamarája: a felsőtáblán a főpapok és főnemesek személyesen, az alsótáblán a vármegyék és szabad királyi városok követei vettek részt."],
+                ["Anarchizmus", "E", "A 19. századi szélsőbaloldali irányzat, amely minden állami hatalmat és kényszert elutasít, és egyéni terrorral vagy erőszakkal próbálta megdönteni a fennálló rendet."],
+                ["Áprilisi törvények", "K", "Az 1848. április 11-én V. Ferdinánd által szentesített 31 törvénycikk, amely megteremtette a polgári Magyarország jogi alapjait (közteherviselés, jobbágyfelszabadítás, felelős kormány, népképviselet)."],
+                ["Asszimiláció", "K", "Beolvadás; valamely nemzeti vagy etnikai kisebbség nyelvi és kulturális beilleszkedése a többségi nemzetbe."],
+                ["Autonómia", "K", "Önrendelkezés, önkormányzat; valamely terület vagy nemzetiség joga arra, hogy belügyeit (pl. oktatás, nyelvhasználat, közigazgatás) önállóan intézze."],
+                ["Berlini kongresszus", "K", "Az 1878-as orosz–török háború után összehívott nagyhatalmi értekezlet (elnöke Bismarck), amely rendezte a Balkán határait és engedélyezte a Monarchiának Bosznia-Hercegovina okkupációját."],
+                ["Cenzus (cenzusos választójog)", "K", "A választójog gyakorlásának vagyoni, jövedelmi, műveltségi vagy nemi feltételhez kötése."],
+                ["Cenzúra", "K", "A nyomtatott sajtó, könyvek és művészeti alkotások megjelenés előtti vagy utáni állami/egyházi ellenőrzése és tiltása."],
+                ["Cionizmus", "K", "Herzl Tivadar által a 19. század végén elindított zsidó nemzeti mozgalom, amelynek célja önálló zsidó állam létrehozása volt az ősi hazában, Palesztinában."],
+                ["Delegáció", "E", "A dualizmus korában az osztrák birodalmi gyűlés és a magyar országgyűlés által kiküldött 60–60 fős bizottság, amely a közös ügyek költségvetését tárgyalta."],
+                ["Dualizmus", "K", "„Kettősség”; az 1867-es osztrák–magyar kiegyezéssel létrejött kétközpontú (Bécs és Budapest) államszerkezet, amelyben a két egyenrangú államot az uralkodó személye és a közös ügyek kötötték össze."],
+                ["Dzsentri", "K", "A 19. század második felében a birtokát elvesztő, de úri életformájához ragaszkodó magyar középnemesi réteg, amely állami és megyei hivatalokban helyezkedett el."],
+                ["Emancipáció", "K", "Egyenjogúsítás; a hátrányos jogi megkülönböztetés megszüntetése (pl. a zsidóság és a nők egyenjogúsítása a 19–20. században)."],
+                ["Emigráció", "K", "Politikai vagy gazdasági okokból történő kivándorlás külföldre (pl. Kossuth Lajos és társai az 1848–49-es szabadságharc leverése után)."],
+                ["Érdekegyesítés", "K", "A reformkori liberális nemesség programja (Wesselényi, Kossuth), amely a nemesi és a jobbágyi érdekek összehangolásával kívánt egységes polgári nemzetet teremteni."],
+                ["Felelős kormány", "K", "Olyan végrehajtó hatalom, amely nem az uralkodónak, hanem a választott népképviseleti parlamentnek tartozik politikai és jogi felelősséggel."],
+                ["Főispán", "E", "A vármegye élén álló, az uralkodó által kinevezett kormányzati tisztviselő."],
+                ["Függetlenségi nyilatkozat", "K", "Az 1849. április 14-én Debrecenben elfogadott dokumentum, amely kimondta a Habsburg–Lotaringiai-ház trónfosztását és Magyarország függetlenségét."],
+                ["Függetlenségi Párt", "K", "A dualizmus korának 1848-as alapokon álló ellenzéki pártja, amely elutasította az 1867-es kiegyezést és a perszonáluniót követelte."],
+                ["Gyarmatosítás", "K", "Az európai nagyhatalmak 15–19. századi terjeszkedése, amelynek során gazdasági és stratégiai célból meghódították és felosztották a tengerentúli területeket."],
+                ["Hármas szövetség", "E", "1882-ben Németország, az Osztrák–Magyar Monarchia és Olaszország között létrejött titkos katonai és politikai szövetség."],
+                ["Historizmus", "E", "A 19. század második felének építészeti irányzata, amely a korábbi történelmi korok stílusait (neogótika, neoreneszánsz, neobarokk) elevenítette fel (pl. az Országház)."],
+                ["Honvédség", "K", "Az 1848-as forradalom és szabadságharc idején a Batthyány-kormány által megszervezett önálló magyar nemzeti hadsereg."],
+                ["Húsvéti cikk", "K", "Deák Ferenc 1865. április 16-án a Pesti Naplóban megjelent írása, amelyben kinyilvánította a kiegyezésre való készséget a birodalom biztonsága és a magyar alkotmányosság összhangba hozásával."],
+                ["Imperializmus", "K", "A 19. század végi nagyhatalmi terjeszkedő politika, amely a világ gazdasági és gyarmati felosztására, valamint világuralmi pozíciók megszerzésére törekedett."],
+                ["Internacionálé", "E", "A különböző országok munkáspártjainak és szakszervezeteinek nemzetközi szervezete (I. Internacionálé: 1864; II. Internacionálé: 1889)."],
+                ["Ipari forradalom", "K", "A 18. század végétől Angliából induló gazdasági-technológiai átalakulás, amelyben a kézműipart felváltotta a gőzgépekre (1. hullám), majd az elektromosságra és vegyiparra (2. hullám) épülő tömegtermelő gyáripar."],
+                ["Jobbágyfelszabadítás", "K", "A jobbágyok személyes függőségének és úrbéri szolgáltatásainak (robot, kilenced) eltörlése, valamint a jobbágytelek tulajdonba adása (Magyarországon 1848-ban)."],
+                ["Kartell", "E", "Azonos iparágban működő nagyvállalatok megállapodása a szabad verseny korlátozására, az árak rögzítésére és a piac felosztására."],
+                ["Keresztényszocializmus", "K", "XIII. Leó pápa Rerum Novarum enciklikája (1891) nyomán született irányzat, amely a keresztény erkölcs alapján kereste a munkáskérdés és a szociális igazságtalanságok megoldását."],
+                ["Kiegyezés", "K", "Az 1867-es osztrák–magyar alkotmányos megállapodás Ferenc József és a magyar politikai elit (Deák Ferenc, Andrássy Gyula) között, amely létrehozta az Osztrák–Magyar Monarchiát."],
+                ["Kivándorlás", "K", "A 19–20. század fordulóján Európából és Magyarországból (kb. 1,5 millió fő) főként az Amerikai Egyesült Államokba irányuló gazdasági célú elvándorlás."],
+                ["Koalíció", "E", "Több politikai párt szövetsége a parlamenti többség megszerzése és a közös kormányzás érdekében (pl. az 1905–1906-os magyarországi koalíciós válságban)."],
+                ["Kommunista kiáltvány", "E", "Karl Marx és Friedrich Engels által 1848-ban kiadott programirat, amely az osztályharc elméletét és a proletariátus forradalmi hatalomátvételét hirdette."],
+                ["Kommunizmus", "K", "Karl Marx elméletén alapuló szélsőbaloldali ideológia, amely a magántulajdon felszámolásával, forradalmi erőszakkal és proletárdiktatúrán keresztül kívánt osztály nélküli társadalmat teremteni."],
+                ["Konzervativizmus", "K", "A francia forradalomra adott válaszként született eszmeáramlat (Edmund Burke), amely a hagyományok, a vallás és a rend megőrzését, valamint a lassú, szerves reformokat hirdeti."],
+                ["Követutasítás", "E", "A reformkori nemesi vármegyék közgyűlése által az országgyűlési követeknek adott kötelező érvényű megbízatás, amely megszabta, hogyan szavazhatnak."],
+                ["Közgyűlés", "E", "A nemesi vármegye legfőbb önkormányzati fóruma, amelyen a megye nemessége megválasztotta tisztségviselőit és megfogalmazta a követutasítást."],
+                ["Közjogi kérdés", "K", "A dualizmus korában Magyarország és Ausztria államjogi viszonyát (pl. közös ügyek, önálló hadsereg) érintő politikai vitakérdés."],
+                ["Közös ügyek", "K", "Az 1867-es kiegyezésben rögzített, az Osztrák–Magyar Monarchia egészére kiterjedő ügykörök: a külügy, a hadügy és az ezeket fedező pénzügy."],
+                ["Közteherviselés", "K", "A nemesi adómentesség eltörlése és az általános adófizetési kötelezettség kiterjesztése minden állampolgárra (1848-as áprilisi törvények)."],
+                ["Kultúrharc", "E", "A 19. század második felében (pl. Németországban és Magyarországon) a liberális állam és a katolikus egyház között az oktatás, az anyakönyvezés és a házasságjog államosításáért folytatott politikai küzdelem."],
+                ["Liberalizmus", "K", "Szabadelvűség; az egyéni szabadságjogokat, a törvény előtti egyenlőséget, a magántulajdon szentségét, a szabad versenyt és az alkotmányosságot védelmező eszmeáramlat."],
+                ["Magyarországi Szociáldemokrata Párt (MSZDP)", "K", "1890-ben megalakult munkáspárt, amely a munkásság szociális jogaiért és az általános, titkos választójogért küzdött."],
+                ["Márciusi ifjak", "K", "Az 1848. március 15-i pesti forradalmat kirobbantó, a Pilvax kávéház köré csoportosuló fiatal értelmiségiek (pl. Petőfi Sándor, Jókai Mór, Vasvári Pál)."],
+                ["Marxizmus", "K", "Karl Marx és Friedrich Engels filozófiai és gazdasági elmélete, amely az osztályharcban és a termelőeszközök köztulajdonba vételében látja a társadalmi fejlődés motorját."],
+                ["MÁV (Magyar Államvasutak)", "K", "1868-ban alapított állami vasúttársaság, amelyet Baross Gábor „vasminiszter” fejlesztett modern országos hálózattá."],
+                ["Millennium", "K", "A honfoglalás ezredik évfordulója alkalmából 1896-ban rendezett országos ünnepségsorozat és kiállítás, amely a dualista Magyarország gazdasági és kulturális fejlődését mutatta be."],
+                ["Monopólium", "K", "Egyetlen vállalat vagy állam kizárólagos piaci uralma valamely termék előállításában vagy értékesítésében."],
+                ["Munkanélküliség", "K", "A kapitalista piacgazdaság és a gépesítés velejárója, amikor a munkaképes lakosság egy része nem talál fizetett munkát."],
+                ["Nacionalizmus", "K", "A nemzeti összetartozást, a közös nyelvet, kultúrát és a szuverén nemzetállam megteremtését előtérbe helyező 19–20. századi eszmeáramlat."],
+                ["Nemzetállam", "K", "Olyan modern állam, amelynek határai nagyjából egybeesnek egy adott nemzet szállásterületével, és amelynek polgárait közös nyelv és nemzeti identitás köti össze."],
+                ["Nemzeti Munkapárt", "E", "Tisza István által 1910-ben a korábbi Szabadelvű Párt utódjaként alapított, a kiegyezés alapjain álló kormánypárt."],
+                ["Nemzetiség", "K", "Egy államon belül élő, a többségi nemzettől eltérő nyelvű, kultúrájú és identitású népcsoport (kisebbség)."],
+                ["Népességrobbanás", "K", "Az ipari forradalmak és az orvostudomány fejlődése nyomán bekövetkező gyors népességnövekedés a halálozási arány csökkenése miatt."],
+                ["Népképviseleti országgyűlés (népképviselet)", "K", "A rendi országgyűlést 1848-ban felváltó modern parlament, amelynek tagjait a választójoggal rendelkező polgárok származástól függetlenül választják."],
+                ["Népoktatás", "K", "Az állam által megszervezett és kötelezővé tett alapfokú oktatás (Magyarországon Eötvös József 1868-as népiskolai törvénye vezette be a 6–12 évesek tankötelezettségét)."],
+                ["Nyílt és titkos szavazás", "K", "A dualizmus korában a vidéki választókerületekben nyílt (szóbeli), könnyen befolyásolható szavazást alkalmaztak, míg a titkos szavazás bevezetése a demokratikus ellenzék fő követelése volt."],
+                ["Obstrukció", "E", "A parlamenti törvényhozási munka megbénítása időhúzó szónoklatokkal és ügyrendi javaslatokkal (a magyar ellenzék eszköze a 20. század elején)."],
+                ["Olmützi alkotmány", "E", "Ferenc József által 1849. március 4-én kiadott kényszeralkotmány (oktrojált alkotmány), amely megszüntette Magyarország önállóságát és betagolta a birodalomba."],
+                ["Országos Honvédelmi Bizottmány (OHB)", "E", "A Batthyány-kormány lemondása után, 1848 őszétől a szabadságharc legfőbb végrehajtó és kormányzó szerve Kossuth Lajos elnökletével."],
+                ["Osztályharc", "K", "A marxista történelemszemlélet központi fogalma, amely szerint a történelem hajtóereje a kizsákmányoló és kizsákmányolt társadalmi osztályok (pl. tőkések és munkások) harca."],
+                ["Örökváltság", "K", "A jobbágyfelszabadítás formája, amelyben a jobbágy egyszeri megváltási összegért megszabadult az úrbéri terhektől és telke tulajdonosa lett (1840: önkéntes, 1848: kötelező, állami kárpótlással)."],
+                ["Pánszlávizmus", "E", "A 19. században kialakult, az Orosz Birodalom által támogatott eszme, amely a szláv népek politikai és kulturális egyesítését hirdette."],
+                ["Passzív ellenállás", "K", "Az 1848–49-es szabadságharc leverése utáni magyar magatartásforma (vezetője Deák Ferenc): a hivatali tisztségek elutasítása és a birodalmi rendelkezések szabotálása."],
+                ["Pesti Hírlap", "E", "1841-ben indult, Kossuth Lajos által szerkesztett reformkori politikai napilap, amely a liberális ellenzék programjának legfőbb fóruma lett."],
+                ["Polgárháború", "K", "Egy országon belüli, eltérő politikai, gazdasági vagy etnikai érdekű csoportok között vívott fegyveres konfliktus (pl. USA, 1861–1865)."],
+                ["Polgári állam", "K", "Jogegyenlőségen, alkotmányosságon, hatalommegosztáson és népképviseleten alapuló modern államszervezet."],
+                ["Politikai nemzet", "K", "Az 1848-as és 1868-as magyar törvények koncepciója, amely szerint az ország minden állampolgára – anyanyelvétől függetlenül – az egységes magyar politikai nemzet egyenjogú tagja."],
+                ["Proletárdiktatúra", "K", "A marxista elmélet szerint a szocialista forradalom után létrejövő átmeneti munkásállam, amely erőszakkal számolja fel a polgárság hatalmát."],
+                ["Reform", "K", "A fennálló társadalmi és politikai rendszer békés, törvényes keretek között történő megújítása és korszerűsítése."],
+                ["Reformkor", "K", "A magyar történelem 1825 (1830) és 1848 közötti korszaka, amely a polgári átalakulás és a nemzeti felemelkedés programjának jegyében telt."],
+                ["Republikánus és Demokrata Párt", "E", "Az Amerikai Egyesült Államok két meghatározó politikai pártja a 19. század közepétől (a polgárháborúban a republikánusok a rabszolgaság eltörlését, a demokraták a déli államok érdekeit képviselték)."],
+                ["Rerum Novarum enciklika", "E", "XIII. Leó pápa 1891-es körlevele, amely elítélte a kizsákmányoló kapitalizmust és a szocializmust is, megvetve a keresztényszocializmus alapjait."],
+                ["Sajtószabadság", "K", "Az előzetes cenzúra eltörlése és a véleménynyilvánítás szabadsága a sajtóban (az 1848-as 12 pont egyik fő követelése)."],
+                ["Szabadelvű Párt", "K", "Tisza Kálmán által 1875-ben a Deák-párt és a Balközép egyesítésével létrehozott, a kiegyezést támogató kormánypárt (1875–1905 között kormányzott)."],
+                ["Szakszervezet", "K", "A munkavállalók munka- és bérkörülményeinek javításáért küzdő munkás érdekvédelmi szervezet."],
+                ["Szecesszió", "E", "„Kivonulás”; a 19–20. század fordulóján virágzó, a historizmustól elforduló, hullámzó vonalvezetésű és növényi motívumokat használó művészeti stílus (pl. Lechner Ödön)."],
+                ["Szegregáció", "K", "Valamely társadalmi, etnikai vagy vallási csoport törvényes vagy gyakorlati elkülönítése és hátrányos megkülönböztetése (pl. az amerikai déli államokban a polgárháború után)."],
+                ["Szent Szövetség", "K", "A napóleoni háborúk után, 1815-ben az orosz cár, az osztrák császár és a porosz király által kötött szövetség a keresztény monarchiák és a legitim rend védelmére."],
+                ["Szeparatizmus", "E", "Elszakadási törekvés; valamely nemzetiség vagy tartomány küzdelme egy soknemzetiségű államból való kiválásért."],
+                ["Szociáldemokrácia", "K", "A munkásmozgalom reformista irányzata, amely forradalom helyett demokratikus úton, általános választójoggal és szociális törvényekkel kívánta javítani a munkásság helyzetét."],
+                ["Szocializmus", "K", "A 19. században kialakult eszmeáramlat, amely a társadalmi egyenlőtlenségek csökkentését, a közösségi tulajdont és a szociális igazságosságot tűzte ki célul."],
+                ["Társadalombiztosítás", "K", "Az állam által szervezett kötelező szociális védőháló (betegség-, baleset- és nyugdíjbiztosítás), amelyet először Bismarck vezetett be az 1880-as években."],
+                ["T-modell", "E", "Henry Ford által 1908-tól futószalagon, tömegtermeléssel gyártott, széles tömegek számára megfizethető automobil."],
+                ["Tömegtermelés", "K", "A második ipari forradalom idején (futószalag, szabványosítás) kialakult gyártási mód, amely olcsó, nagy mennyiségű áruval látta el a piacot."],
+                ["Urbanizáció", "K", "Városiasodás; a városok számának és lakosságarányának gyors növekedése, valamint a városi életforma és infrastruktúra elterjedése."],
+                ["Védegylet", "E", "Kossuth Lajos kezdeményezésére 1844-ben alakult egyesület, amelynek tagjai vállalták, hogy hat évig csak hazai iparcikkeket vásárolnak."],
+                ["Vetésforgó", "E", "A mezőgazdasági forradalom idején elterjedt korszerű földművelési rendszer, amely az ugaroltatás helyett a növények (gabona, kapások, takarmánynövények) tervszerű váltogatásával őrizte meg a talaj termőképességét."],
+                ["Zsellér", "E", "Saját jobbágytelekkel nem rendelkező, csak házzal vagy még azzal sem bíró szegényparaszt, aki napszámból élt."]
+            ],
+            5: [
+                ["Államosítás", "K", "A magántulajdonban lévő földek, üzemek, bankok és bányák kártalanítás nélküli állami tulajdonba vétele (pl. Szovjet-Oroszországban 1917 után, illetve az 1919-es magyar Tanácsköztársaság idején)."],
+                ["Állóháború", "K", "Az első világháborúban kialakult hadviselési forma, amelyben a szembenálló felek mélységben tagolt lövészárokrendszerekben rekedtek meg, és a frontvonalak alig mozogtak."],
+                ["Anschluss", "K", "Ausztria erőszakos csatlakozása (bekebelezése) a nemzetiszocialista Németországhoz 1938 márciusában."],
+                ["Antant", "K", "„Egyetértés”; az első világháború egyik szövetségi rendszere (Nagy-Britannia, Franciaország, Oroszország, majd többek között Olaszország, Románia és az USA)."],
+                ["Antiszemitizmus", "K", "Zsidóellenesség; a zsidóság vallási, gazdasági, majd a 19–20. században áltudományos faji alapú gyűlölete és üldözése."],
+                ["Atlanti Charta", "E", "Roosevelt amerikai elnök és Churchill brit miniszterelnök által 1941 augusztusában aláírt nyilatkozat a második világháború utáni demokratikus világrend alapelveiről, amely az antifasiszta koalíció alapja lett."],
+                ["Bécsi döntések", "K", "Német–olasz döntőbírósági határozatok, amelyek békés úton visszaadták Magyarországnak a Felvidék déli sávját (I. bécsi döntés, 1938. nov. 2.) és Észak-Erdélyt (II. bécsi döntés, 1940. aug. 30.)."],
+                ["Bolsevik", "K", "„Többségi”; az Oroszországi Szociáldemokrata Munkáspárt Lenin vezette radikális, forradalmi szárnya, amely 1917 novemberében erőszakkal átvette a hatalmat."],
+                ["Collegium Hungaricum", "E", "Klebelsberg Kuno kultuszminiszter által a külföldi tudományos és egyetemi központokban (Bécs, Berlin, Róma) alapított magyar kutatói és ösztöndíjas intézetek."],
+                ["CSEKA / NKVD", "E", "A szovjet kommunista diktatúra politikai titkosrendőrsége, a vörösterror, a koncepciós perek és a GULAG-táborok működtetője."],
+                ["Demarkációs vonal", "E", "Fegyverszüneti megállapodásban kijelölt ideiglenes katonai választóvonal két hadviselő fél között (pl. 1918–1919-ben Magyarországon az antant által megszabott vonalak)."],
+                ["Deportálás", "K", "Kényszerkitelepítés; embertömegek erőszakos elhurcolása lakóhelyükről kényszermunkatáborokba vagy megsemmisítő táborokba."],
+                ["Duce", "E", "„Vezér”; Benito Mussolini fasiszta diktátor hivatalos címe Olaszországban."],
+                ["Dzsentri", "K, E", "A birtokát elvesztett, de úri életformájához és társadalmi előjogaihoz ragaszkodó magyar középnemesi réteg, amely a Horthy-korszakban is meghatározó szerepet játszott az állami és megyei hivatalokban."],
+                ["Egypártrendszer", "K", "Diktatórikus politikai rendszer, amelyben csak egyetlen állampárt működhet legálisan, minden más politikai pártot betiltanak."],
+                ["Egységes Párt", "K", "Bethlen István által 1922-ben létrehozott kormánypárt, amely a Horthy-korszakban folyamatosan biztosította a parlamenti többséget."],
+                ["Ellenforradalom", "K", "A forradalmi hatalom megdöntésére és a korábbi politikai-társadalmi rend helyreállítására irányuló mozgalom (pl. 1919-ben a Tanácsköztársaság bukása után)."],
+                ["Fajelmélet", "K", "Áltudományos, rasszista ideológia, amely az emberiséget felsőbbrendű (árja) és alsóbbrendű fajokra osztja fel."],
+                ["Fasizmus", "K", "Mussolini által Olaszországban kiépített szélsőjobboldali, nacionalista, vezérelvű és korporatív diktatúra."],
+                ["Fehér különítményes megtorlások (fehérterror)", "K", "Az 1919-es Tanácsköztársaság bukása után tiszti különítmények (pl. Prónay Pál) által a kommunisták és a zsidóság ellen elkövetett önkényes kivégzések és erőszakos cselekmények."],
+                ["Front", "K", "A harcoló hadseregek érintkezési vonala, a tényleges hadműveletek területe."],
+                ["Führer", "K", "„Vezér”; Adolf Hitler címe 1934-től, amikor egyesítette a kancellári és az államfői hatalmat Németországban."],
+                ["Genocídium", "E", "Népirtás; valamely nemzeti, etnikai, faji vagy vallási csoport teljes vagy részleges megsemmisítésére irányuló szándékos cselekmény."],
+                ["Gettó", "K", "A zsidó lakosság számára kijelölt, a külvilágtól elzárt városrész vagy gyűjtőtábor a holokauszt idején."],
+                ["GULAG", "K", "A szovjet kényszermunkatáborok országos hálózata, ahová a politikai ellenfeleket, kulákokat és hadifoglyokat hurcolták."],
+                ["Hadifogság", "K", "Háborúban az ellenség kezére került katonák nemzetközi egyezmények által szabályozott (de a világháborúkban gyakran embertelen) fogva tartása."],
+                ["Hadigazdaság", "K", "A világháborúk idején bevezetett államilag irányított gazdaság, amely minden erőforrást a hadsereg ellátásának rendel alá."],
+                ["Haláltábor (megsemmisítő tábor)", "K", "A náci Németország által a második világháború idején kifejezetten a zsidóság és más üldözött csoportok iparszerű kiirtására létrehozott tábor (pl. Auschwitz-Birkenau, Treblinka)."],
+                ["Harmadik Birodalom", "E", "A nemzetiszocialista Németország önelnevezése 1933 és 1945 között."],
+                ["Hátország", "K", "A hadban álló ország harctéren kívüli területe, amely a front ellátását és a haditermelést biztosítja."],
+                ["Holodomor", "K", "„Éhhalál”; a sztálini erőszakos kollektivizálás és gabonaelkobzás által előidézett mesterséges éhínség Ukrajnában 1932–1933-ban, amely milliók halálát okozta."],
+                ["Holokauszt", "K", "„Égő áldozat” (soá); a náci Németország és szövetségesei által a második világháború idején végrehajtott tervszerű népirtás, amely mintegy 6 millió európai zsidó halálát okozta."],
+                ["Izolacionizmus", "E", "Az Egyesült Államok két világháború közötti külpolitikája, amely az európai konfliktusoktól és szövetségektől való távolmaradást hirdette."],
+                ["Jaltai konferencia", "K", "Sztálin, Roosevelt és Churchill 1945. februári találkozója, amelyen megállapodtak Németország felosztásáról, a kelet-közép-európai szovjet befolyási övezetről és az ENSZ létrehozásáról."],
+                ["Jegyrendszer", "E", "Háborús vagy hiánygazdasági időszakban bevezetett elosztási forma, amelyben az alapvető élelmiszereket és fogyasztási cikkeket csak állami jegyek ellenében, korlátozott mennyiségben lehet megvásárolni."],
+                ["Jóvátétel", "K", "A háborúban vesztes államokra kivetett pénz- és természetbeni fizetési kötelezettség a győztesek háborús kárainak megtérítésére."],
+                ["Katyńi vérengzés", "E", "1940 tavaszán a szovjet NKVD által elkövetett tömeggyilkosság, amelynek során mintegy 22 ezer hadifogoly lengyel tisztet és értelmiségit végeztek ki."],
+                ["Kisantant", "K", "Csehszlovákia, Románia és a Szerb–Horvát–Szlovén Királyság (Jugoszlávia) 1920–1921-ben kötött magyar- és Habsburg-ellenes katonai-politikai szövetsége."],
+                ["Kisebbségvédelem", "K", "A Párizs környéki békékben előírt nemzetközi jogi garanciák a kisebbségi sorba került népcsoportok nyelvhasználatának és kultúrájának védelmére (a gyakorlatban gyakran megsértették)."],
+                ["Kiugrási kísérlet", "K", "Horthy Miklós 1944. október 15-i sikertelen kísérlete arra, hogy fegyverszünetet kössön a szövetségesekkel és kiléptesse Magyarországot a második világháborúból."],
+                ["Kolhoz", "E", "A Szovjetunióban a mezőgazdaság erőszakos kollektivizálásával létrehozott állami irányítású termelőszövetkezet."],
+                ["Kollaboráns", "E", "A megszálló idegen hatalommal (különösen a második világháborúban a náci Németországgal) együttműködő politikus vagy állampolgár."],
+                ["Kollektív bűnösség", "E", "Jogi alapelv, amely egy egész népcsoportot (pl. a csehszlovákiai magyarokat és németeket 1945 után) tesz felelőssé egyes tagjai tetteiért, megfosztva őket jogaiktól és vagyonuktól."],
+                ["Kollektivizálás", "K", "A magánparaszti gazdaságok erőszakos felszámolása és állami/szövetkezeti nagyüzemekbe (kolhoz, téesz) kényszerítése a kommunista diktatúrákban."],
+                ["Kommunisták Magyarországi Pártja (KMP)", "K", "Kun Béla vezetésével 1918 novemberében alakult szélsőbaloldali párt, amely 1919. március 21-én kikiáltotta a Tanácsköztársaságot."],
+                ["Koncentrációs tábor", "K", "Diktatórikus rendszerek által politikai ellenfelek vagy üldözött csoportok bírósági ítélet nélküli fogva tartására és kényszermunkájára létesített tábor."],
+                ["Koncepciós per", "K", "Koholt vádakon alapuló, előre megrendezett bírósági eljárás a totális diktatúrákban, amelyben kínzással kicsikart vallomások alapján ítélik el a rendszer vélt vagy valós ellenségeit."],
+                ["Kormányzó", "K", "A király nélküli királyság államfője a Horthy-korszakban (Horthy Miklós 1920–1944 között töltötte be a tisztséget)."],
+                ["Korporáció", "E", "A fasiszta Olaszországban a szakszervezetek helyett létrehozott állami szakmai szervezet, amely egy-egy gazdasági ágazat munkaadóit és munkavállalóit fogta össze az osztályharc kiküszöbölésére."],
+                ["Közmunkaprogram", "E", "Az amerikai New Deal válságkezelő programjának része, amely állami beruházásokkal (út- és gátépítés, erdősítés) teremtett munkahelyeket a munkanélkülieknek."],
+                ["Központi hatalmak", "K", "Az első világháború egyik szövetségi tömbje (Németország, Osztrák–Magyar Monarchia, Oszmán Birodalom, Bulgária)."],
+                ["Kulák", "K", "A szovjet és magyar kommunista propaganda által „zsíros parasztnak” bélyegzett módosabb paraszt, akit a kollektivizálás során vagyonától megfosztottak és üldöztek."],
+                ["Legitimizmus", "E", "A Habsburg-dinasztia trónöröklési jogához ragaszkodó királypárti politikai irányzat a két világháború közötti Magyarországon."],
+                ["Lenin-fiúk", "K", "Az 1919-es magyarországi Tanácsköztársaság Szamuely Tibor vezette terrorcsapata, a vörösterror fő végrehajtója."],
+                ["Magyar Nemzeti Bank", "K", "1924-ben a bethleni gazdasági konszolidáció részeként alapított független jegybank, amelynek kizárólagos joga a bankjegykibocsátás."],
+                ["Magyar Nemzeti Tanács", "E", "1918. október 24-én Károlyi Mihály vezetésével alakult ellenzéki szövetség, amely az őszirózsás forradalom győzelme után átvette a kormányzást."],
+                ["Magyar népi mozgalom", "K", "A két világháború közötti magyar írók és szociográfusok mozgalma, amely a parasztság nyomorának feltárását és a földreformot sürgette."],
+                ["Malenkij robot", "K", "„Kis munka”; a szovjet hadsereg által 1944–1945-ben Magyarországról és a Kárpát-medencéből elhurcolt több százezer civil és hadifogoly kényszermunkája a Szovjetunióban."],
+                ["Maniu-gárda", "E", "1944 őszén Észak-Erdélyben működő román félkatonai szabadcsapatok, amelyek súlyos atrocitásokat és tömeggyilkosságokat követtek el a magyar civil lakosság ellen."],
+                ["Mensevik", "E", "„Kisebbségi”; az Oroszországi Szociáldemokrata Munkáspárt mérsékeltebb, polgári demokratikus átalakulást támogató szárnya."],
+                ["Minimálbér", "E", "Törvényben meghatározott legkisebb munkabér, amelynél kevesebbet a munkaadó nem fizethet a munkavállalónak (a New Deal vezette be az USA-ban)."],
+                ["Munkaszolgálat", "K", "A második világháborúban Magyarországon bevezetett fegyvertelen katonai szolgálat a zsidó származású és politikailag megbízhatatlannak ítélt férfiak számára, amely a keleti fronton tömeges pusztulásukhoz vezetett."],
+                ["Nemzetiszocializmus", "K", "Adolf Hitler által kidolgozott, fajelméleten, antiszemitizmuson, vezérelven és az „élettér” meghódításán alapuló német szélsőjobboldali totalitárius ideológia."],
+                ["Népbiztosok", "E", "A szovjet-oroszországi és az 1919-es magyarországi proletárdiktatúra kormányának (Népbiztosok Tanácsa) miniszteri jogkörű tagjai."],
+                ["Népirtás", "K", "Valamely nemzeti, etnikai, faji vagy vallási csoport tervszerű fizikai megsemmisítése."],
+                ["Népszövetség", "K", "1920-ban a világbéke megőrzésére és a nemzetközi viták békés rendezésére alapított szervezet, amely azonban hatékony eszközök híján nem tudta megakadályozni a második világháborút."],
+                ["New Deal", "K", "„Új irány”; Franklin D. Roosevelt amerikai elnök 1933-ban indított gazdasági és szociális programja, amely állami beavatkozással kezelte a nagy gazdasági világválságot."],
+                ["Numerus clausus", "K", "„Zárt szám”; az 1920. évi XXV. törvénycikk Magyarországon, amely a nemzetiségek és a zsidóság egyetemi felvételi arányát országos népességarányukhoz kötötte."],
+                ["Nürnbergi törvények", "E", "1935-ben Németországban elfogadott faji törvények, amelyek megfosztották a zsidókat állampolgári jogaiktól és megtiltották a zsidók és nem zsidók közötti házasságot."],
+                ["Nyilasok", "K", "Szálasi Ferenc szélsőjobboldali, nemzetiszocialista pártjának (Nyilaskeresztes Párt) tagjai, akik a németek támogatásával 1944. október 15-én rémuralmat vezettek be Magyarországon."],
+                ["Örmény népirtás", "K", "Az első világháború alatt (1915-től) az Oszmán Birodalom területén élő örmény lakosság tömeges deportálása és lemészárlása (kb. 1–1,5 millió áldozat)."],
+                ["Pacifizmus", "E", "A háborút és az erőszakot elutasító, a feltétlen békét hirdető eszmei és politikai mozgalom."],
+                ["Partizán", "K", "A megszálló ellenséges hadsereg hátországában gerillaharcot folytató fegyveres ellenálló."],
+                ["Pengő", "K", "A bethleni pénzügyi konszolidáció során, 1927. január 1-jén az elértéktelenedett korona helyett bevezetett értékálló magyar fizetőeszköz."],
+                ["Piacgazdaság", "K", "Olyan gazdasági rendszer, amelyben a termelést és az árakat a kereslet és a kínálat szabad alakulása határozza meg."],
+                ["Porrajmos", "E", "„Elnyeletés”; az európai cigányság (romák) ellen a második világháború idején a nácik által elkövetett népirtás (roma holokauszt)."],
+                ["Protekcionizmus", "E", "Védővámokkal és behozatali korlátozásokkal a hazai ipart és mezőgazdaságot védő gazdaságpolitika (felerősödött az 1929-es világválság után)."],
+                ["Revízió", "K", "„Felülvizsgálat”; a két világháború közötti magyar külpolitika legfőbb célja, a trianoni békediktátum igazságtalan határainak megváltoztatása."],
+                ["Rongyos Gárda", "K", "Az 1919–1921 között működő magyar szabadcsapat, amelynek nyugat-magyarországi fegyveres fellépése kikényszerítette az 1921-es soproni népszavazást."],
+                ["Schlieffen-terv", "E", "A német vezérkar első világháborús haditerve, amely a kétfrontos háború elkerülésére Franciaország gyors legyőzését, majd az oroszok elleni fordulást tervezte."],
+                ["Személyi kultusz", "K", "A totális diktatúrákban az egyszemélyi vezető (pl. Sztálin, Hitler, Rákosi) korlátlan hatalmát kísérő, államilag szervezett, vallásos jellegű dicsőítés."],
+                ["Szent István-i állameszme", "K", "A Horthy-korszak hivatalos ideológiájának eleme, amely a történelmi Magyarország területi egységét és a Kárpát-medencei magyar kulturális vezető szerepet hirdette."],
+                ["Székely hadosztály", "E", "1918 végén erdélyi katonákból szerveződött önálló magyar katonai egység, amely Erdély védelmében harcolt a román csapatok ellen."],
+                ["Szovjet", "K", "„Tanács”; Oroszországban 1905-ben és 1917-ben alakult munkás-, paraszt- és katonatanácsok, amelyek a bolsevik államhatalom alapját képezték."],
+                ["Szövetségesek (antifasiszta koalíció)", "K", "A második világháborúban a tengelyhatalmak ellen harcoló államok (Nagy-Britannia, Szovjetunió, USA és szövetségeseik) szövetsége."],
+                ["Sztahanovizmus", "E", "A szovjet (és magyar) tervgazdaságban elindított munkaverseny-mozgalom, amely irreális termelési rekordokkal hajszolta a munkásokat a normák emelésére."],
+                ["Tanácsköztársaság", "K", "1919. március 21. és augusztus 1. között fennálló bolsevik típusú proletárdiktatúra Magyarországon, amelynek tényleges vezetője Kun Béla volt."],
+                ["Tengelyhatalmak", "K", "A második világháború agresszor nagyhatalmainak szövetsége: Németország, Olaszország és Japán (Berlin–Róma–Tokió tengely)."],
+                ["Tervgazdaság", "K", "A szocialista államok központilag irányított gazdasági rendszere, amelyben az állam ötéves tervekben szabta meg a termelést és az árakat."],
+                ["Totális állam", "K", "Olyan diktatúra, amely az élet minden területét (gazdaság, kultúra, magánélet) teljes ellenőrzés alá vonja, és propagandával, valamint terrorral uralkodik."],
+                ["Totális háború", "K", "Olyan háború, amelyben a hadviselő felek a hátország teljes gazdasági és emberi erejét mozgósítják, és a civil lakosság is hadicélponttá válik."],
+                ["Vasgárda", "E", "A két világháború közötti román fasiszta, antiszemita és magyarellenes szélsőjobboldali szervezet."],
+                ["Világválság (gazdasági világválság)", "K", "1929. október 24-én („fekete csütörtök”) a New York-i tőzsde összeomlásával indult globális túltermelési és pénzügyi válság, amely tömeges munkanélküliséghez vezetett."],
+                ["Villámháború", "K", "A német hadvezetés által a második világháború elején alkalmazott hadviselés, amely a páncélosok és a légierő összehangolt csapásaival gyors győzelemre törekedett."],
+                ["Vitézi rend", "E", "Horthy Miklós által 1920-ban alapított, örökölhető földbirtokkal és címmel járó kitüntetés az első világháborúban kitűnt katonák jutalmazására."],
+                ["Vörös Hadsereg", "K", "A szovjet állam fegyveres ereje (1918–1946 között), amely döntő szerepet játszott a náci Németország legyőzésében, majd megszállta Kelet-Közép-Európát."],
+                ["„Vörös térkép”", "K", "Teleki Pál által készített nemzetiségi térkép az 1920-as trianoni békekonferenciára, amely vörös színnel ábrázolta a Kárpát-medencei magyarság magas népsűrűségű tömbjeit."],
+                ["Vörösterror", "K", "A bolsevik hatalomátvétel után Szovjet-Oroszországban, illetve 1919-ben a magyar Tanácsköztársaság idején alkalmazott állami erőszak és kivégzések."],
+                ["Zsidótörvények", "K", "1938 és 1941 között Magyarországon hozott törvények (I., II., III. zsidótörvény), amelyek előbb gazdaságilag és polgárilag, majd faji alapon fosztották meg jogaiktól a zsidóságot."]
+            ],
+            6: [
+                ["Adósságspirál", "K", "Az 1970–80-as években a Kádár-rendszerben kialakult gazdasági csapdahelyzet, amikor az állam a korábbi külföldi hitelek kamatait is csak újabb hitelek felvételével tudta törleszteni."],
+                ["Alkotmánybíróság", "K", "Az 1989-es rendszerváltoztatáskor létrehozott legfőbb alkotmányvédelmi szerv, amely a törvények alkotmányosságát ellenőrzi."],
+                ["Államvédelmi Hatóság (ÁVH)", "K", "A Rákosi-diktatúra hírhedt politikai rendőrsége (vezetője Péter Gábor), a koncepciós perek, internálások és kínzások fő végrehajtója."],
+                ["Aranycsapat", "K", "Az 1950-es évek világhírű magyar labdarúgó-válogatottja (Puskás Ferenc, Kocsis Sándor, Hidegkuti Nándor stb.), az 1953-as „évszázad mérkőzésének” (6:3) győztese."],
+                ["B-listázás", "E", "1946-ban létszámleépítés ürügyén végrehajtott politikai tisztogatás a magyar államigazgatásban a nem kommunista tisztviselők eltávolítására."],
+                ["Berlini fal", "K", "1961 augusztusában az NDK hatóságai által épített műszaki határzár Nyugat-Berlin körül, amely megállította a keletnémetek tömeges menekülését; a hidegháború jelképe (lebontása: 1989. nov. 9.)."],
+                ["Beszolgáltatás", "K", "A Rákosi-diktatúra idején a parasztságra kivetett, nyomott állami áron teljesítendő kötelező termény- és állatleadás."],
+                ["Brezsnyev-doktrína", "E", "A Szovjetunió 1968-ban (a prágai tavasz leverésekor) meghirdetett elve a szocialista országok „korlátozott szuverenitásáról”, amely katonai beavatkozást helyezett kilátásba a szocialista rendszer veszélyeztetése esetén."],
+                ["Csillagháborús terv", "E", "Ronald Reagan amerikai elnök 1983-ban meghirdetett űralapú rakétavédelmi programja (SDI), amely újabb fegyverkezési versenybe kényszerítve gazdaságilag kimerítette a Szovjetuniót."],
+                ["Egyesült Nemzetek Szervezete (ENSZ)", "K", "1945-ben 51 állam által alapított világszervezet a nemzetközi béke és biztonság fenntartására (legfőbb szerve a Biztonsági Tanács)."],
+                ["Ellenzéki Kerekasztal (EKA)", "E", "1989 márciusában a demokratikus ellenzéki pártok és szervezetek által létrehozott egyeztető fórum, amely egységesen tárgyalt az állampárttal a békés rendszerváltoztatásról."],
+                ["Észak-atlanti Szerződés Szervezete (NATO)", "K", "1949-ben az USA és nyugat-európai szövetségesei által a szovjet terjeszkedés ellensúlyozására létrehozott katonai szövetség (Magyarország 1999 óta tagja)."],
+                ["Fiatal Demokraták Szövetsége (Fidesz)", "K", "1988. március 30-án egyetemisták és főiskolások által alapított rendszerváltó ellenzéki párt."],
+                ["Forint", "K", "A világtörténelem legnagyobb hiperinflációját lezárva, 1946. augusztus 1-jén bevezetett stabil magyar fizetőeszköz."],
+                ["Forradalmi bizottságok", "E", "Az 1956-os forradalom napjaiban alulról szerveződő demokratikus helyi önkormányzati és igazgatási szervek."],
+                ["Földosztás", "K", "1945 tavaszán a nagybirtokrendszert felszámoló agrárreform, amely során több mint 600 ezer szegényparaszt jutott saját földhöz."],
+                ["Független Kisgazdapárt (FKGP)", "K", "A polgári demokráciát és a paraszti magántulajdont képviselő párt, amely megnyerte az 1945-ös szabad választásokat (57%), majd a szalámitaktika áldozata lett."],
+                ["Glasznoszty", "E", "„Nyíltság”; Mihail Gorbacsov szovjet pártfőtitkár 1985 utáni reformpolitikájának eleme, amely enyhítette a cenzúrát és nyilvánosságot engedett a rendszer hibáinak feltárásában."],
+                ["Gulyáskommunizmus", "K", "A Kádár-rendszer 1960–70-es évekbeli politikájának elnevezése, amely a politika elutasítása helyett viszonylagos fogyasztási jóléttel és életszínvonal-emeléssel vásárolta meg a társadalmi békét."],
+                ["Háborús bűn (háborús bűnös)", "K", "A hadijog és az emberiesség elleni súlyos bűncselekmények elkövetője, akit a második világháború után a nürnbergi perben vagy a népbíróságokon vontak felelősségre."],
+                ["Harmadik világ", "E", "A hidegháború idején a nyugati tőkés (első világ) és a szovjet szocialista (második világ) tömbön kívüli, frissen függetlenedett fejlődő országok összefoglaló neve."],
+                ["„Három T”", "K", "Aczél György nevéhez fűződő kádári kultúrpolitika irányelve: a művészeti alkotások besorolása a Támogatott, Tűrt és Tiltott kategóriákba."],
+                ["Háztáji", "K", "A termelőszövetkezeti tagok saját használatára meghagyott kis földterület (kb. 1 hold), amely a Kádár-korszakban jelentős szerepet játszott az ország élelmiszer-ellátásában."],
+                ["Hiánygazdaság", "K", "A szocialista tervgazdaság állandó jelensége, amikor a központilag rögzített árak és a rossz hatékonyság miatt alapvető árucikkekből folyamatos hiány mutatkozott."],
+                ["Hidegháború", "K", "1947 és 1991 között az USA és a Szovjetunió (valamint tömbjeik) közötti politikai, ideológiai, gazdasági és fegyverkezési szembenállás, amely közvetlen nagyhatalmi világháború nélkül zajlott."],
+                ["III/III. ügyosztály", "K", "A Kádár-rendszer Belügyminisztériumának belső reakció elhárításával foglalkozó állambiztonsági csoportfőnöksége, amely ügynökhálózattal figyelte meg a társadalmat."],
+                ["II. vatikáni zsinat", "E", "XXIII. János és VI. Pál pápa által 1962–1965 között tartott egyetemes zsinat, amely korszerűsítette a katolikus egyházat, bevezette a nemzeti nyelvű liturgiát és nyitott más vallások felé."],
+                ["Internálás", "K", "Bírósági ítélet nélküli, rendőri határozattal történő kényszerlakhelyre telepítés vagy táborba zárás (pl. Recsk, Hortobágy a Rákosi-korszakban)."],
+                ["Jóléti állam", "K", "A második világháború után Nyugat-Európában kiépült szociális piacgazdasági modell, amely széles körű állami juttatásokkal (egészségügy, nyugdíj, oktatás) biztosította a polgárok magas életszínvonalát."],
+                ["Kárpótlás", "K", "A rendszerváltoztatás után az 1939 és 1989 között politikai okokból elkobzott vagyonért és az elszenvedett sérelmekért nyújtott részleges anyagi jóvátétel (kárpótlási jegy)."],
+                ["Kereszténydemokrata Néppárt (KDNP)", "K", "A történelmi kereszténydemokrata hagyományokat felelevenítő, 1989-ben újjáalakult rendszerváltó párt."],
+                ["Kétpólusú világ", "K", "A második világháború után kialakult világrend, amelyben a nemzetközi politikát a két szuperhatalom – az USA és a Szovjetunió – és szövetségi rendszereik határozták meg."],
+                ["Kitelepítés", "K", "A második világháború utáni tömeges kényszerköltöztetések (pl. a magyarországi németek elűzése, illetve a Rákosi-korszakban a „volt kizsákmányoló osztályok” vidékre telepítése)."],
+                ["Kommunista Ifjúsági Szövetség (KISZ)", "K", "Az 1957-ben alapított egységes kommunista ifjúsági tömegszervezet a Kádár-korszakban."],
+                ["Kölcsönös Gazdasági Segítség Tanácsa (KGST)", "K", "1949-ben a szovjet tömb országai között létrehozott gazdasági együttműködési szervezet, amely a tagországok tervgazdaságait hangolta össze."],
+                ["Kulturális forradalom", "E", "Mao Ce-tung által 1966-ban Kínában elindított politikai tisztogatási kampány, amely a vörösgárdisták segítségével számolta fel az értelmiséget és a hagyományos kultúrát."],
+                ["Lakosságcsere", "K", "Az 1946-os csehszlovák–magyar államközi egyezmény alapján végrehajtott kényszeráttelepítés, amelynek során mintegy 76 ezer felvidéki magyart telepítettek át Magyarországra."],
+                ["Magyar Demokrata Fórum (MDF)", "K", "1987-ben Lakiteleken alapított nemzeti-konzervatív rendszerváltó mozgalom és párt, amely megnyerte az 1990-es első szabad választásokat (Antall József)."],
+                ["Magyar Dolgozók Pártja (MDP)", "K", "1948 júniusában a kommunisták és a szociáldemokraták kényszerű egyesítésével létrehozott állampárt Rákosi Mátyás vezetésével."],
+                ["Magyar Kommunista Párt (MKP)", "K", "A második világháború után szovjet támogatással újjászervezett, Rákosi Mátyás vezette kommunista párt."],
+                ["Magyar Szocialista Munkáspárt (MSZMP)", "K", "1956 novemberében az MDP utódjaként megalakult, Kádár János által vezetett állampárt 1989 októberéig."],
+                ["Magyar Szocialista Párt (MSZP)", "K", "1989 októberében a feloszlott állampárt (MSZMP) reformszárnyából megalakult baloldali párt."],
+                ["Marshall-segély", "E", "George Marshall amerikai külügyminiszter által 1947-ben meghirdetett nagyszabású gazdasági segélyprogram, amely helyreállította Nyugat-Európa gazdaságát (a szovjet tömb nem fogadhatta el)."],
+                ["Második gazdaság", "E", "A Kádár-korszakban az állami szektor mellett engedélyezett magán- és kisegítő gazdasági tevékenységek (háztáji, kisiparosok, GMK-k) összessége."],
+                ["Maszek", "K", "„Magánszektor”; a szocialista tervgazdaságban korlátozott keretek között engedélyezett kisipari és kiskereskedelmi magánvállalkozás."],
+                ["MEFESZ", "K", "Magyar Egyetemisták és Főiskolások Szövetsége; 1956. október 16-án Szegeden alakult független diákszervezet, amelynek 16 pontja kirobbantotta a forradalmat."],
+                ["Molotov-koktél", "K", "Gyúlékony folyadékkal töltött üvegpalackból álló rögtönzött gyújtóbomba, az 1956-os szabadságharcosok fő páncéltörő fegyvere."],
+                ["Munkásőrség", "K", "1957 februárjában a Kádár-rendszer védelmére felállított, közvetlenül az MSZMP irányítása alatt álló félkatonai karhatalmi szervezet."],
+                ["Munkástanács", "K", "Az 1956-os forradalom idején a gyárakban és üzemekben alakult önigazgató munkásszervezetek, amelyek a forradalom leverése után is folytatták a sztrájkharcot."],
+                ["Munkaverseny", "E", "A szocialista tervgazdaságban a termelési tervek túlteljesítésére ösztönző, felülről szervezett agitációs mozgalom."],
+                ["„Nagy Ugrás” programja (Kínában)", "E", "Mao Ce-tung 1958-ban indított utópisztikus gazdasági kampánya Kína gyors iparosítására, amely gazdasági összeomláshoz és több tízmillió áldozatot követelő éhínséghez vezetett."],
+                ["„Négy igenes” népszavazás", "E", "1989. november 26-án az SZDSZ és a Fidesz kezdeményezésére tartott népszavazás, amely elhalasztotta a köztársasági elnök megválasztását a parlamenti választások utánra, és felszámolta az állampárt maradványait."],
+                ["Nemzeti Kerekasztal", "K", "1989 nyarán az MSZMP, az Ellenzéki Kerekasztal és a társadalmi szervezetek részvételével zajlott tárgyalássorozat, amely megalkotta a békés átmenet sarkalatos törvényeit."],
+                ["Népbíróság", "K", "1945-ben a háborús és népellenes bűnösök felelősségre vonására létrehozott bíróság, amelyet a kommunisták politikai ellenfeleik eltávolítására is felhasználtak."],
+                ["Népfront", "E", "A kommunista párt irányítása alatt álló, más pártokat és tömegszervezeteket tömörítő politikai szövetség (Magyar Függetlenségi Népfront, majd Hazafias Népfront)."],
+                ["Népköztársaság", "K", "A szovjet típusú kommunista diktatúrák hivatalos államformája (Magyarországon az 1949-es sztálinista alkotmánytól 1989. október 23-ig)."],
+                ["Népszavazás", "K", "A közvetlen demokrácia eszköze, amelyben a választópolgárok közvetlenül döntenek valamely országos vagy helyi jelentőségű kérdésről."],
+                ["Pártállam", "K", "Olyan diktatórikus berendezkedés, amelyben az egyetlen állampárt (MDP, MSZMP) összefonódik az államszervezettel, és minden hatalmi ágat irányít."],
+                ["Peresztrojka", "E", "„Átalakítás”; Mihail Gorbacsov 1985 utáni gazdasági és politikai reformprogramja a Szovjetunió válságának leküzdésére."],
+                ["Pesti srácok", "K", "Az 1956-os forradalom és szabadságharc idején Budapesten (pl. Corvin köz, Széna tér) a szovjet túlerő ellen harcoló fiatal munkások és diákok összefoglaló neve."],
+                ["Prágai tavasz", "K", "1968 tavaszán Alexander Dubček vezetésével indult csehszlovák reformmozgalom („emberarcú szocializmus”), amelyet a Varsói Szerződés csapatai augusztusban levertek."],
+                ["Privatizáció", "K", "Magánosítás; az állami tulajdonban lévő vállalatok és vagyontárgyak magántulajdonba adása a rendszerváltoztatás után."],
+                ["Rendszerváltoztatás", "K", "1989–1990-ben Magyarországon végbement békés átmenet a kommunista egypárti diktatúrából és tervgazdaságból a többpárti demokráciába és piacgazdaságba."],
+                ["Sarkalatos törvények", "K", "A legfontosabb államszervezeti és alapjogi kérdéseket szabályozó törvények, amelyek elfogadásához a parlamenti képviselők kétharmadának szavazata szükséges."],
+                ["Sortüzek", "K", "Az 1956-os forradalom napjaiban a békés tüntető tömegre leadott fegyveres tűz (pl. Kossuth tér, Mosonmagyaróvár, Salgótarján)."],
+                ["Spontán privatizáció", "E", "1988–1989-ben az állami vállalatok vezetőinek ellenőrizetlen vagyonátmentése az állami felügyelet meggyengülése idején."],
+                ["Szabad Demokraták Szövetsége (SZDSZ)", "K", "1988 novemberében a demokratikus ellenzék köreiből alakult liberális rendszerváltó párt."],
+                ["Szalámitaktika", "K", "Rákosi Mátyás által alkalmazott hatalomátvételi módszer 1945–1948 között: a koalíciós partnerek (elsősorban a Kisgazdapárt) fokozatos megosztása, lejáratása és felszámolása."],
+                ["Szamizdat", "E", "A kommunista diktatúrákban a cenzúrát megkerülve, illegálisan sokszorosított és terjesztett ellenzéki kiadvány."],
+                ["Szolidaritás", "K", "1980-ban Lech Wałęsa vezetésével Lengyelországban alakult független szakszervezet, amely tömegmozgalommá válva döntő szerepet játszott a lengyel kommunista rendszer megdöntésében."],
+                ["Szövetséges Ellenőrző Bizottság (SZEB)", "E", "A második világháború után a vesztes országokban (így Magyarországon 1945–1947 között) működő, szovjet vezetésű győztes hatalmi felügyelő szerv."],
+                ["Szuperhatalom", "K", "A hidegháború korának két kiemelkedő katonai, gazdasági és nukleáris hatalma (USA és Szovjetunió), amelyek globális befolyással rendelkeztek."],
+                ["Tanácsrendszer", "K", "1950-ben a hagyományos megyei és települési önkormányzatok helyett szovjet mintára bevezetett, központilag irányított helyi közigazgatási rendszer."],
+                ["Termelőszövetkezet (téesz)", "K", "A mezőgazdaság kollektivizálásával létrehozott, közös földművelésen alapuló szocialista nagyüzem."],
+                ["Truman-doktrína", "E", "Harry S. Truman amerikai elnök 1947-es külpolitikai elve a kommunizmus terjedésének feltartóztatásáról („containment”)."],
+                ["Új gazdasági mechanizmus", "K", "1968-ban Magyarországon bevezetett gazdasági reform (Nyers Rezső), amely enyhítette a tervutasításokat és teret engedett a vállalati önállóságnak és a piaci elemeknek."],
+                ["Úttörő", "K", "A kommunista párt irányítása alatt működő kötelező jellegű gyermekmozgalom az általános iskolások világnézeti nevelésére."],
+                ["Varsói Szerződés", "K", "1955-ben a Szovjetunió és európai szocialista szövetségesei által a NATO ellensúlyozására létrehozott katonai szervezet (1991-ben szűnt meg)."],
+                ["Vasfüggöny", "K", "Winston Churchill által 1946-ban népszerűsített kifejezés a demokratikus Nyugat-Európát és a szovjet megszállás alatt álló Kelet-Közép-Európát elválasztó politikai és fizikai határzárra."]
+            ],
+            7: [
+                ["Alapjogi Charta", "E", "Az Európai Unió 2000-ben kihirdetett, a lisszaboni szerződéssel kötelező erejűvé vált dokumentuma, amely az uniós polgárok alapvető emberi, polgári és szociális jogait rögzíti."],
+                ["Alapvető jogok biztosa (ombudsman)", "E", "Az Országgyűlés által választott független tisztségviselő, aki az állampolgárok alapvető jogainak érvényesülését védi és vizsgálja a hatósági visszásságokat."],
+                ["Állami Számvevőszék", "E", "Az Országgyűlés legfőbb pénzügyi és gazdasági ellenőrző szerve, amely a közpénzek felhasználását és az államháztartás működését ellenőrzi."],
+                ["Beneš-dekrétumok", "K", "Edvard Beneš csehszlovák elnök 1945-ös rendeletei, amelyek a kollektív bűnösség elve alapján megfosztották állampolgárságuktól és vagyonuktól a felvidéki magyarokat és a szudétanémeteket (Szlovákiában máig hatályosak)."],
+                ["Diszkrimináció", "K", "Hátrányos megkülönböztetés; emberek vagy csoportok eltérő, jogsértő kezelése származásuk, nemzetiségük, vallásuk vagy nemük miatt."],
+                ["Euró", "K", "Az Európai Unió közös valutája, amelyet 1999-ben számlapénzként, 2002-ben pedig készpénzként vezettek be az eurózóna tagállamaiban."],
+                ["Európai Bizottság", "K", "Az Európai Unió végrehajtó és törvénykezdeményező szerve (székhelye Brüsszel), amely az EU egészének érdekeit képviseli és őrködik a szerződések betartásán."],
+                ["Európai Központi Bank", "E", "Az eurózóna közös monetáris politikáját irányító, az árstabilitásért felelős uniós intézmény (székhelye Frankfurt am Main)."],
+                ["Európai Parlament", "K", "Az Európai Unió egyetlen közvetlenül (ötévente) választott szerve, amely az Európai Unió Tanácsával együtt gyakorolja a törvényhozói és költségvetési hatalmat."],
+                ["Európai Tanács", "K", "Az EU tagállamai állam- és kormányfőinek testülete, amely kijelöli az Unió általános politikai irányvonalát és prioritásait."],
+                ["Európai Unió (EU)", "K", "Az európai gazdasági és politikai integráció eredményeként az 1992-es maastrichti szerződéssel létrejött államközi és nemzetek feletti közösség (Magyarország 2004 óta tagja)."],
+                ["Európai Unió Bírósága", "E", "Az EU legfőbb bírói fóruma (székhelye Luxembourg), amely az uniós jog egységes értelmezését és alkalmazását biztosítja."],
+                ["Európai Unió Tanácsa", "K", "A tagállamok szakminisztereiből álló testület (Miniszterek Tanácsa), amely az Európai Parlamenttel közösen fogadja el az uniós jogszabályokat."],
+                ["Falurombolás", "K", "Nicolae Ceaușescu román diktátor 1988-ban meghirdetett „településrendezési” terve, amely több ezer falu (köztük sok erdélyi magyar település) lerombolásával az asszimilációt szolgálta."],
+                ["Globalizáció", "K", "A világ országai és társadalmai közötti gazdasági, pénzügyi, kulturális és kommunikációs kapcsolatok világméretű összefonódása."],
+                ["Integráció", "K", "Különböző részek egységes egészbe történő beilleszkedése; az államok közötti szoros gazdasági és politikai együttműködés folyamata (pl. európai integráció)."],
+                ["Interpelláció", "E", "Az országgyűlési képviselő joga arra, hogy a kormány tagjaitól felvilágosítást kérjen feladatkörükbe tartozó ügyben, és a válasz elfogadásáról a parlament szavazzon."],
+                ["Iszlamizmus", "K", "Politikai ideológia, amely az iszlám vallás radikális, fundamentalista értelmezését kívánja az állam és a társadalom kizárólagos törvényévé tenni."],
+                ["Jogállam", "K", "Olyan demokratikus állam, amelyben minden állami szerv és polgár alá van vetve a törvényeknek, érvényesül a hatalommegosztás és az emberi jogok védelme."],
+                ["Képviselő-testület", "E", "A települési önkormányzat döntéshozó szerve, amelynek tagjait a helyi választópolgárok választják."],
+                ["Kettős állampolgárság", "K", "Egy személy egyidejű tartozása két állam állampolgárai közé (Magyarországon a 2010-es törvény tette lehetővé a határon túli magyarok egyszerűsített honosítását)."],
+                ["Kohéziós alap", "E", "Az Európai Unió pénzügyi alapja, amely a fejletlenebb tagállamok felzárkózását, közlekedési és környezetvédelmi beruházásait támogatja."],
+                ["Köztársasági elnök", "E", "Magyarország államfője, akit az Országgyűlés öt évre választ; kifejezi a nemzet egységét és őrködik az államszervezet demokratikus működése felett."],
+                ["Közvetett és közvetlen demokrácia", "K", "A közvetett (képviseleti) demokráciában a polgárok választott képviselők útján, a közvetlen demokráciában népszavazás révén gyakorolják a hatalmat."],
+                ["Kúria", "E", "Magyarország legfőbb bírói szerve, amely biztosítja a bíróságok jogalkalmazásának egységét és felülvizsgálja a jogerős ítéleteket."],
+                ["Lisszaboni szerződés", "E", "Az EU működését megreformáló, 2007-ben aláírt és 2009-ben hatályba lépett szerződés, amely létrehozta az Európai Tanács állandó elnöki tisztségét és jogi erőre emelte az Alapjogi Chartát."],
+                ["Mentelmi jog", "E", "Az országgyűlési képviselőket megillető jogi védelem, amely függetlenségük érdekében mentességet ad a véleménynyilvánításért és korlátozza a büntetőeljárás alá vonhatóságukat."],
+                ["Modern kori migráció", "K", "A 20–21. századi globális népességvándorlás (gazdasági bevándorlás és menekülthullámok), amelyet a fejlett és fejlődő világ életszínvonal-különbségei, valamint a háborúk váltanak ki."],
+                ["Multikulturalizmus", "K", "Több különböző kultúra és etnikum egy adott társadalmon belüli békés egymás mellett élését és egyenrangúságát hirdető társadalmi felfogás."],
+                ["Négy szabadság", "E", "Az Európai Unió egységes belső piacának négy alapelve: az áruk, a személyek, a szolgáltatások és a tőke szabad áramlása."],
+                ["Párhuzamos társadalom", "K", "Olyan társadalmi jelenség, amikor egy bevándorló vagy kisebbségi közösség elszigetelődik a többségi társadalomtól, és saját szabályai, szokásai szerint él."],
+                ["Parlamenti frakció", "E", "Az azonos párthoz tartozó országgyűlési képviselők parlamenti képviselőcsoportja."],
+                ["Parlamenti küszöb", "E", "A választásokon az a minimális szavazatarány (Magyarországon 5%), amelyet egy pártnak el kell érnie ahhoz, hogy pártlistáról mandátumot szerezhessen."],
+                ["Polgármester", "E", "A települési önkormányzat választott vezetője és a képviselő-testület elnöke."],
+                ["Politikai korrektség", "E", "Olyan nyelvhasználatra és viselkedésre törekvő szemlélet, amely igyekszik kerülni a társadalmi, etnikai, vallási vagy egyéb kisebbségeket sértő kifejezéseket."],
+                ["Regionalizmus", "E", "A nemzeti államhatárokon átnyúló vagy országon belüli tájegységek (régiók) gazdasági és kulturális együttműködését hangsúlyozó irányzat."],
+                ["Schengeni egyezmény", "K", "Az Európai Unió tagállamainak többsége közötti megállapodás (1985), amely megszüntette a belső határellenőrzést és egységesítette a külső határok védelmét (Magyarország 2007 óta tagja)."],
+                ["Terrorizmus", "K", "Félelemkeltéssel, merényletekkel és erőszakkal politikai, vallási vagy ideológiai célok kikényszerítésére törekvő módszer."],
+                ["Többpártrendszer", "K", "A demokratikus államok politikai rendszere, amelyben több politikai párt szabadon alakulhat és versenghet a választók szavazataiért."],
+                ["Többségi és arányos választás", "E", "A többségi rendszerben az egyéni választókerületben legtöbb szavazatot szerző jelölt nyer; az arányos rendszerben a pártlisták a rájuk adott szavazatok arányában kapnak mandátumot (Magyarországon vegyes rendszer működik)."],
+                ["Transznacionális vállalat", "E", "Több országban leányvállalatokkal és termelőegységekkel rendelkező, globális piacon működő óriásvállalat."],
+                ["Ügyészség", "E", "A bűncselekmények üldözését, a nyomozás törvényességének felügyeletét és a bíróság előtti vádképviseletet ellátó független állami szerv."],
+                ["Visegrádi együttműködés (V4)", "K", "1991-ben Magyarország, Lengyelország és Csehszlovákia (majd Csehország és Szlovákia) által létrehozott közép-európai regionális politikai és gazdasági szövetség."]
+            ]
+        };
+
+        // Egységesített 561 elemű lista felépítése egyedi azonosítókkal
+        const CONCEPTS = [];
+        Object.keys(RAW_DATA).forEach(eraKey => {
+            const eraId = Number(eraKey);
+            const eraObj = ERAS.find(e => e.id === eraId);
+            RAW_DATA[eraId].forEach((item, idx) => {
+                CONCEPTS.push({
+                    id: `e${eraId}_${idx}`,
+                    eraId: eraId,
+                    eraName: eraObj.name,
+                    eraColor: eraObj.color,
+                    term: item[0],
+                    level: item[1], // "K", "E" vagy "K, E"
+                    definition: item[2]
+                });
+            });
+        });
+
+        // =========================================================================
+        // 3. ADAPTÍV TANULÁSI ÁLLAPOT ÉS LOCALSTORAGE KEZELÉS
+        // =========================================================================
+        const STORAGE_KEY = "tortenelem_erettsegi_adaptiv_v1";
+        let progressMap = {};
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    progressMap = JSON.parse(raw);
+                }
+            } catch (err) {
+                console.warn("Nem sikerült betölteni a mentett adatokat:", err);
+                progressMap = {};
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+            } catch (err) {
+                console.warn("Mentési hiba:", err);
+            }
+        }
+
+        function getStat(conceptId) {
+            if (!progressMap[conceptId]) {
+                return {
+                    attempts: 0,
+                    correct: 0,
+                    wrong: 0,
+                    streak: 0,
+                    easeScore: 0,
+                    lastReviewed: null,
+                    nextDue: 0
+                };
+            }
+            return progressMap[conceptId];
+        }
+
+        // Válasz rögzítése a megadott adaptív képlet szerint
+        function recordAnswer(conceptId, isCorrect) {
+            const now = Date.now();
+            const st = { ...getStat(conceptId) };
+            st.attempts += 1;
+            st.lastReviewed = now;
+
+            if (isCorrect) {
+                st.correct += 1;
+                st.streak += 1;
+                st.easeScore = Math.min(10, st.easeScore + 1);
+                st.nextDue = now + Math.pow(2, st.streak) * 3600000;
+            } else {
+                st.wrong += 1;
+                st.streak = 0;
+                st.easeScore = Math.max(-10, st.easeScore - 2);
+                st.nextDue = now + 60000; // 1 perc múlva újra esedékes
+            }
+
+            progressMap[conceptId] = st;
+            saveProgress();
+            updateGlobalMetrics();
+        }
+
+        // Fogalom nehézségi státuszának meghatározása
+        function classifyConcept(st) {
+            if (st.attempts === 0) {
+                return {
+                    code: "NEW",
+                    label: "Új fogalom",
+                    badgeClass: "bg-purple-100 text-purple-800 dark:bg-purple-900/80 dark:text-purple-200 border border-purple-200 dark:border-purple-700",
+                    tableBadge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+                    priorityRank: 2
+                };
+            }
+            const acc = st.correct / st.attempts;
+            if (st.easeScore < 0 || acc < 0.6) {
+                return {
+                    code: "HARD",
+                    label: "Nehéz – gyakrabban ismételve",
+                    shortLabel: "Nehéz (magas prioritás)",
+                    badgeClass: "bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-950 dark:text-fuchsia-200 border border-fuchsia-300 dark:border-fuchsia-700",
+                    tableBadge: "bg-fuchsia-600 text-white",
+                    priorityRank: 1
+                };
+            }
+            if (st.easeScore >= 3 && acc >= 0.8 && st.streak >= 2) {
+                return {
+                    code: "MASTERED",
+                    label: "Elsajátítva",
+                    shortLabel: "Könnyű / Elsajátítva",
+                    badgeClass: "bg-purple-700 text-white border border-purple-500",
+                    tableBadge: "bg-purple-700 text-white",
+                    priorityRank: 4
+                };
+            }
+            return {
+                code: "LEARNING",
+                label: "Gyakorlás alatt",
+                shortLabel: "Közepes / Gyakorlás alatt",
+                badgeClass: "bg-violet-100 text-violet-900 dark:bg-violet-900/70 dark:text-violet-200 border border-violet-300 dark:border-violet-700",
+                tableBadge: "bg-violet-200 text-violet-950 dark:bg-violet-800 dark:text-violet-100",
+                priorityRank: 3
+            };
+        }
+
+        function getAccuracyPercent(st) {
+            if (!st || st.attempts === 0) return null;
+            return Math.round((st.correct / st.attempts) * 100);
+        }
+
+        function formatTimestamp(ts) {
+            if (!ts) return "Még nem volt";
+            const d = new Date(ts);
+            return d.toLocaleString("hu-HU", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        // =========================================================================
+        // 4. ALKALMAZÁS ÁLLAPOT
+        // =========================================================================
+        let state = {
+            selectedEraId: 1,
+            activeTab: "cards",
+            // Kártyák állapot
+            deck: [],
+            currentCardIndex: 0,
+            isFlipped: false,
+            cardDirection: "TERM_TO_DEF", // vagy "DEF_TO_TERM"
+            cardLevelFilter: "ALL",
+            cardStatusFilter: "ALL",
+            adaptiveEnabled: true,
+            // Kvíz állapot
+            quizScore: 0,
+            quizTotal: 0,
+            quizStreak: 0,
+            currentQuizItem: null,
+            quizAnswered: false
+        };
+
+        // =========================================================================
+        // 5. UI INICIALIZÁLÁS ÉS TÉMA KEZELÉS
+        // =========================================================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem("tortenelem_theme");
+            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const isDark = savedTheme ? savedTheme === "dark" : prefersDark;
+            document.documentElement.classList.toggle("dark", isDark);
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const isDark = document.documentElement.classList.contains("dark");
+            const icon = document.getElementById("theme-icon");
+            icon.className = isDark ? "fa-solid fa-sun text-base text-amber-300" : "fa-solid fa-moon text-base";
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast-banner");
+            document.getElementById("toast-text").textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 2600);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById("custom-modal");
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-message").textContent = message;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            const cancelBtn = document.getElementById("modal-cancel-btn");
+            const confirmBtn = document.getElementById("modal-confirm-btn");
+
+            const close = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            };
+
+            cancelBtn.onclick = close;
+            confirmBtn.onclick = () => {
+                close();
+                onConfirm();
+            };
+        }
+
+        // =========================================================================
+        // 6. KORSZAKGOMBOK ÉS GLOBÁLIS MUTATÓK
+        // =========================================================================
+        function renderEraSelector() {
+            const container = document.getElementById("era-selector");
+            container.innerHTML = "";
+
+            ERAS.forEach(era => {
+                const count = era.id === 8
+                    ? CONCEPTS.length
+                    : CONCEPTS.filter(c => c.eraId === era.id).length;
+
+                const isSelected = state.selectedEraId === era.id;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `p-2.5 rounded-xl text-left transition-all border flex flex-col justify-between shadow-sm ${
+                    isSelected
+                        ? "text-white ring-2 ring-offset-2 ring-purple-500 dark:ring-offset-[#160524] scale-[1.02]"
+                        : "bg-white/90 dark:bg-[#220936]/90 text-purple-950 dark:text-purple-100 border-purple-200 dark:border-purple-800 hover:border-purple-400"
+                }`;
+                if (isSelected) {
+                    btn.style.backgroundColor = era.color;
+                    btn.style.borderColor = era.color;
+                }
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between w-full gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isSelected ? "bg-white" : ""}" style="${!isSelected ? `background-color:${era.color}` : ""}"></span>
+                        <span class="text-[11px] font-bold opacity-85">${count} db</span>
+                    </div>
+                    <span class="text-xs font-extrabold mt-1.5 leading-tight line-clamp-1">${era.short}</span>
+                `;
+
+                btn.addEventListener("click", () => {
+                    state.selectedEraId = era.id;
+                    updateEraTheme();
+                    renderEraSelector();
+                    rebuildDeck(true);
+                    generateQuizQuestion();
+                    renderGlossary();
+                });
+
+                container.appendChild(btn);
+            });
+        }
+
+        function updateEraTheme() {
+            const era = ERAS.find(e => e.id === state.selectedEraId);
+            document.getElementById("header-badge").style.backgroundColor = era.color;
+            const label = document.getElementById("active-era-label");
+            label.textContent = era.name;
+            label.style.backgroundColor = era.color;
+
+            // Aktív fül gomb színezése
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                if (btn.dataset.tab === state.activeTab) {
+                    btn.style.backgroundColor = era.color;
+                }
+            });
+        }
+
+        function updateGlobalMetrics() {
+            let mastered = 0;
+            let hard = 0;
+
+            CONCEPTS.forEach(c => {
+                const st = getStat(c.id);
+                const cls = classifyConcept(st);
+                if (cls.code === "MASTERED") mastered++;
+                if (cls.code === "HARD") hard++;
+            });
+
+            document.getElementById("global-mastered-count").textContent = `${mastered} / ${CONCEPTS.length}`;
+            const pct = Math.round((mastered / CONCEPTS.length) * 100);
+            document.getElementById("global-progress-bar").style.width = `${pct}%`;
+            document.getElementById("quick-hard-count").textContent = hard;
+        }
+
+        // =========================================================================
+        // 7. FÜLVÁLTÁS
+        // =========================================================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const era = ERAS.find(e => e.id === state.selectedEraId);
+
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                if (active) {
+                    btn.className = "tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-white shadow-md";
+                    btn.style.backgroundColor = era.color;
+                } else {
+                    btn.className = "tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-purple-900 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50";
+                    btn.style.backgroundColor = "";
+                }
+            });
+
+            document.querySelectorAll(".tab-panel").forEach(panel => {
+                panel.classList.add("hidden");
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+            if (tabName === "quiz" && !state.currentQuizItem) {
+                generateQuizQuestion();
+            } else if (tabName === "glossary") {
+                renderGlossary();
+            } else if (tabName === "stats") {
+                renderStatsTab();
+            }
+        }
+
+        // =========================================================================
+        // 8. TANULÓKÁRTYÁK (3D FLIP + ADAPTÍV ELŐRESOROLÁS)
+        // =========================================================================
+        function matchesLevel(itemLevel, filterLevel) {
+            if (filterLevel === "ALL") return true;
+            return itemLevel.includes(filterLevel);
+        }
+
+        function rebuildDeck(resetIndex = true) {
+            const now = Date.now();
+            let filtered = CONCEPTS.filter(c => {
+                if (state.selectedEraId !== 8 && c.eraId !== state.selectedEraId) return false;
+                if (!matchesLevel(c.level, state.cardLevelFilter)) return false;
+                if (state.cardStatusFilter !== "ALL") {
+                    const cls = classifyConcept(getStat(c.id));
+                    if (cls.code !== state.cardStatusFilter) return false;
+                }
+                return true;
+            });
+
+            if (state.adaptiveEnabled) {
+                // Adaptív előresorolás:
+                // 1. Nehezen menők (easeScore < 0 vagy alacsony találati arány) vagy esedékesek (nextDue <= now és már tanult)
+                // 2. Új / még nem gyakorolt fogalmak
+                // 3. Gyakorlás alatt lévők
+                // 4. Elsajátítottak
+                filtered.sort((a, b) => {
+                    const stA = getStat(a.id);
+                    const stB = getStat(b.id);
+                    const clsA = classifyConcept(stA);
+                    const clsB = classifyConcept(stB);
+
+                    const dueA = stA.attempts > 0 && stA.nextDue <= now ? 0 : 1;
+                    const dueB = stB.attempts > 0 && stB.nextDue <= now ? 0 : 1;
+
+                    // Nehéz kártyák mindig legelöl
+                    if (clsA.code === "HARD" && clsB.code !== "HARD") return -1;
+                    if (clsB.code === "HARD" && clsA.code !== "HARD") return 1;
+                    if (clsA.code === "HARD" && clsB.code === "HARD") {
+                        return stA.easeScore - stB.easeScore;
+                    }
+
+                    // Esedékes ismétlések előrébb
+                    if (dueA !== dueB) return dueA - dueB;
+
+                    // Prioritási sorrend: HARD (1) -> NEW (2) -> LEARNING (3) -> MASTERED (4)
+                    if (clsA.priorityRank !== clsB.priorityRank) {
+                        return clsA.priorityRank - clsB.priorityRank;
+                    }
+
+                    return stA.easeScore - stB.easeScore;
+                });
+            }
+
+            state.deck = filtered;
+            if (resetIndex) {
+                state.currentCardIndex = 0;
+            } else if (state.currentCardIndex >= state.deck.length) {
+                state.currentCardIndex = Math.max(0, state.deck.length - 1);
+            }
+            state.isFlipped = false;
+            renderCurrentCard();
+        }
+
+        function shuffleDeck() {
+            for (let i = state.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+            }
+            state.currentCardIndex = 0;
+            state.isFlipped = false;
+            renderCurrentCard();
+            showToast("Pakli megkeverve!");
+        }
+
+        function renderCurrentCard() {
+            const wrapper = document.getElementById("flashcard-wrapper");
+            const emptyMsg = document.getElementById("empty-deck-message");
+            const counter = document.getElementById("card-counter");
+
+            if (state.deck.length === 0) {
+                wrapper.classList.add("hidden");
+                emptyMsg.classList.remove("hidden");
+                counter.textContent = "0 / 0 kártya";
+                return;
+            }
+
+            wrapper.classList.remove("hidden");
+            emptyMsg.classList.add("hidden");
+
+            const item = state.deck[state.currentCardIndex];
+            const st = getStat(item.id);
+            const cls = classifyConcept(st);
+            const acc = getAccuracyPercent(st);
+
+            counter.textContent = `${state.currentCardIndex + 1} / ${state.deck.length} kártya`;
+
+            const inner = document.getElementById("flashcard-inner");
+            if (state.isFlipped) {
+                inner.classList.add("rotate-y-180");
+            } else {
+                inner.classList.remove("rotate-y-180");
+            }
+
+            const frontEra = document.getElementById("card-front-era");
+            frontEra.textContent = item.eraName;
+            frontEra.style.backgroundColor = item.eraColor;
+
+            document.getElementById("card-front-level").textContent = `[${item.level}]`;
+
+            const statusBadge = document.getElementById("card-status-badge");
+            statusBadge.textContent = cls.label;
+            statusBadge.className = `text-xs font-bold px-3 py-1 rounded-full ${cls.badgeClass}`;
+
+            document.getElementById("card-accuracy-badge").textContent =
+                acc !== null ? `Találat: ${acc}%` : "Még nincs adat";
+
+            document.getElementById("card-back-stats").textContent =
+                `Próbálkozások: ${st.attempts} (Helyes: ${st.correct} | Hibás: ${st.wrong})`;
+
+            const frontSub = document.getElementById("card-front-subtitle");
+            const frontText = document.getElementById("card-front-text");
+            const backHeader = document.getElementById("card-back-header");
+            const backText = document.getElementById("card-back-text");
+
+            if (state.cardDirection === "TERM_TO_DEF") {
+                frontSub.textContent = "Fogalom";
+                frontText.textContent = item.term;
+                frontText.className = "font-serif text-2xl sm:text-4xl font-extrabold text-purple-950 dark:text-white leading-snug";
+                backHeader.textContent = `Meghatározás – ${item.term}`;
+                backText.textContent = item.definition;
+            } else {
+                frontSub.textContent = "Meghatározás";
+                frontText.textContent = item.definition;
+                frontText.className = "font-sans text-base sm:text-xl font-semibold text-purple-950 dark:text-white leading-relaxed";
+                backHeader.textContent = "A keresett fogalom";
+                backText.textContent = item.term;
+            }
+        }
+
+        function flipCard() {
+            if (state.deck.length === 0) return;
+            state.isFlipped = !state.isFlipped;
+            renderCurrentCard();
+        }
+
+        function nextCard() {
+            if (state.deck.length === 0) return;
+            state.isFlipped = false;
+            state.currentCardIndex = (state.currentCardIndex + 1) % state.deck.length;
+            renderCurrentCard();
+        }
+
+        function prevCard() {
+            if (state.deck.length === 0) return;
+            state.isFlipped = false;
+            state.currentCardIndex = (state.currentCardIndex - 1 + state.deck.length) % state.deck.length;
+            renderCurrentCard();
+        }
+
+        function rateCurrentCard(isEasy) {
+            if (state.deck.length === 0) return;
+            const currentItem = state.deck[state.currentCardIndex];
+            recordAnswer(currentItem.id, isEasy);
+
+            if (isEasy) {
+                showToast("Elsajátítás rögzítve! (+1)");
+            } else {
+                showToast("Nehézként jelölve – hamarabb visszahozzuk!");
+            }
+
+            // Ha szűrő aktív (pl. csak Nehezen megy), újraépítjük a paklit, különben lépünk a következőre
+            if (state.cardStatusFilter !== "ALL") {
+                rebuildDeck(false);
+            } else {
+                nextCard();
+            }
+        }
+
+        // =========================================================================
+        // 9. ADAPTÍV KVÍZ MÓD (SÚLYOZOTT SORSOLÁSSAL)
+        // =========================================================================
+        function generateQuizQuestion() {
+            const levelFilter = document.getElementById("quiz-level-filter").value;
+            const mode = document.getElementById("quiz-mode-select").value;
+
+            let pool = CONCEPTS.filter(c => {
+                if (state.selectedEraId !== 8 && c.eraId !== state.selectedEraId) return false;
+                if (!matchesLevel(c.level, levelFilter)) return false;
+                return true;
+            });
+
+            if (pool.length < 4) {
+                pool = CONCEPTS;
+            }
+
+            // Súlyozott sorsolás: a nehezebb és esedékes fogalmak sokkal nagyobb súlyt kapnak
+            const now = Date.now();
+            const weights = pool.map(item => {
+                const st = getStat(item.id);
+                const cls = classifyConcept(st);
+                let w = 10;
+                if (cls.code === "HARD") w = 65;
+                else if (st.attempts > 0 && st.nextDue <= now) w = 40;
+                else if (cls.code === "NEW") w = 25;
+                else if (cls.code === "LEARNING") w = 20;
+                else if (cls.code === "MASTERED") w = 4;
+                return w;
+            });
+
+            const totalWeight = weights.reduce((acc, w) => acc + w, 0);
+            let r = Math.random() * totalWeight;
+            let chosen = pool[0];
+            for (let i = 0; i < pool.length; i++) {
+                r -= weights[i];
+                if (r <= 0) {
+                    chosen = pool[i];
+                    break;
+                }
+            }
+
+            // 3 zavaró válasz kiválasztása (lehetőség szerint azonos korszakból)
+            let distractorPool = pool.filter(c => c.id !== chosen.id && c.term !== chosen.term);
+            if (distractorPool.length < 3) {
+                distractorPool = CONCEPTS.filter(c => c.id !== chosen.id && c.term !== chosen.term);
+            }
+            const shuffledDistractors = [...distractorPool].sort(() => Math.random() - 0.5).slice(0, 3);
+            const options = [chosen, ...shuffledDistractors].sort(() => Math.random() - 0.5);
+
+            state.currentQuizItem = chosen;
+            state.quizAnswered = false;
+
+            const st = getStat(chosen.id);
+            const cls = classifyConcept(st);
+
+            const eraBadge = document.getElementById("quiz-era-badge");
+            eraBadge.textContent = chosen.eraName;
+            eraBadge.style.backgroundColor = chosen.eraColor;
+            document.getElementById("quiz-level-badge").textContent = `[${chosen.level}]`;
+
+            const prioBadge = document.getElementById("quiz-priority-badge");
+            prioBadge.textContent = cls.code === "HARD" ? "Kiemelt gyakorlás (Nehéz)" : cls.label;
+            prioBadge.className = `text-xs font-bold px-3 py-1 rounded-full ${cls.badgeClass}`;
+
+            const promptLabel = document.getElementById("quiz-prompt-label");
+            const questionText = document.getElementById("quiz-question-text");
+
+            if (mode === "TERM_TO_DEF") {
+                promptLabel.textContent = "Melyik meghatározás tartozik az alábbi fogalomhoz?";
+                questionText.textContent = chosen.term;
+                questionText.className = "font-serif text-2xl sm:text-3xl font-extrabold text-purple-950 dark:text-white leading-snug";
+            } else {
+                promptLabel.textContent = "Melyik fogalomra vonatkozik az alábbi meghatározás?";
+                questionText.textContent = chosen.definition;
+                questionText.className = "font-sans text-base sm:text-xl font-semibold text-purple-950 dark:text-white leading-relaxed";
+            }
+
+            const optionsContainer = document.getElementById("quiz-options");
+            optionsContainer.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.dataset.id = opt.id;
+                btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-purple-200 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/60 hover:border-purple-500 hover:bg-purple-100/80 dark:hover:bg-purple-900/60 transition-all flex items-start gap-3";
+                const textContent = mode === "TERM_TO_DEF" ? opt.definition : opt.term;
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-purple-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+                    <span class="text-sm sm:text-base font-medium text-purple-950 dark:text-purple-100 leading-snug">${textContent}</span>
+                `;
+                btn.addEventListener("click", () => handleQuizChoice(opt.id));
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById("quiz-feedback-bar").classList.add("hidden");
+        }
+
+        function handleQuizChoice(selectedId) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const isCorrect = selectedId === state.currentQuizItem.id;
+            recordAnswer(state.currentQuizItem.id, isCorrect);
+
+            state.quizTotal += 1;
+            if (isCorrect) {
+                state.quizScore += 1;
+                state.quizStreak += 1;
+            } else {
+                state.quizStreak = 0;
+            }
+
+            document.getElementById("quiz-score").textContent = `${state.quizScore} / ${state.quizTotal}`;
+            document.getElementById("quiz-streak").textContent = state.quizStreak;
+
+            document.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+                btn.disabled = true;
+                const optId = btn.dataset.id;
+                if (optId === state.currentQuizItem.id) {
+                    btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-purple-600 bg-purple-200/90 dark:bg-purple-800/90 text-purple-950 dark:text-white flex items-start gap-3 shadow-md";
+                } else if (optId === selectedId && !isCorrect) {
+                    btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-fuchsia-600 bg-fuchsia-100 dark:bg-fuchsia-950/90 text-fuchsia-950 dark:text-fuchsia-100 flex items-start gap-3";
+                } else {
+                    btn.classList.add("opacity-60");
+                }
+            });
+
+            const fbBar = document.getElementById("quiz-feedback-bar");
+            const fbText = document.getElementById("quiz-feedback-text");
+            fbBar.classList.remove("hidden");
+
+            if (isCorrect) {
+                fbText.innerHTML = `<i class="fa-solid fa-circle-check text-purple-600 dark:text-purple-300 mr-1.5"></i>Helyes válasz! A fogalom prioritása csökkent.`;
+                fbText.className = "text-sm font-bold text-purple-800 dark:text-purple-200";
+            } else {
+                fbText.innerHTML = `<i class="fa-solid fa-circle-xmark text-fuchsia-600 dark:text-fuchsia-400 mr-1.5"></i>Hibás válasz! Előresoroltuk a gyakorlási listában.`;
+                fbText.className = "text-sm font-bold text-fuchsia-800 dark:text-fuchsia-300";
+            }
+        }
+
+        // =========================================================================
+        // 10. FOGALOMTÁR
+        // =========================================================================
+        function renderGlossary() {
+            const query = document.getElementById("glossary-search").value.trim().toLowerCase();
+            const levelFilter = document.getElementById("glossary-level-filter").value;
+            const statusFilter = document.getElementById("glossary-status-filter").value;
+
+            const filtered = CONCEPTS.filter(c => {
+                if (state.selectedEraId !== 8 && c.eraId !== state.selectedEraId) return false;
+                if (!matchesLevel(c.level, levelFilter)) return false;
+                const cls = classifyConcept(getStat(c.id));
+                if (statusFilter !== "ALL" && cls.code !== statusFilter) return false;
+                if (query) {
+                    const hay = `${c.term} ${c.definition}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById("glossary-count").textContent = `${filtered.length} találat`;
+            const list = document.getElementById("glossary-list");
+            list.innerHTML = "";
+
+            filtered.forEach(c => {
+                const st = getStat(c.id);
+                const cls = classifyConcept(st);
+                const acc = getAccuracyPercent(st);
+
+                const card = document.createElement("article");
+                card.className = "bg-white dark:bg-[#240A38] p-4 rounded-2xl border border-purple-200 dark:border-purple-800/80 shadow-sm hover:border-purple-400 transition-all flex flex-col justify-between gap-2.5";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full text-white" style="background-color: ${c.eraColor};">${c.eraName}</span>
+                                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-900 text-purple-900 dark:text-purple-100">[${c.level}]</span>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls.badgeClass}">
+                                ${cls.label}${acc !== null ? ` (${acc}%)` : ""}
+                            </span>
+                        </div>
+                        <h4 class="font-serif text-lg font-extrabold text-purple-950 dark:text-white">${c.term}</h4>
+                        <p class="text-xs sm:text-sm text-purple-900/90 dark:text-purple-200 mt-1 leading-relaxed">${c.definition}</p>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // 11. STATISZTIKA & RÉSZLETES ADATTÁBLÁZAT + CSV EXPORT
+        // =========================================================================
+        function getFilteredTableRows() {
+            const q = document.getElementById("table-search").value.trim().toLowerCase();
+            const eraVal = document.getElementById("table-era-filter").value;
+            const levelVal = document.getElementById("table-level-filter").value;
+            const diffVal = document.getElementById("table-diff-filter").value;
+            const sortVal = document.getElementById("table-sort-select").value;
+
+            let rows = CONCEPTS.map(c => {
+                const st = getStat(c.id);
+                const cls = classifyConcept(st);
+                const acc = st.attempts > 0 ? (st.correct / st.attempts) * 100 : -1;
+                return { concept: c, stat: st, cls, acc };
+            });
+
+            // Szűrés
+            rows = rows.filter(r => {
+                if (eraVal !== "ALL" && String(r.concept.eraId) !== eraVal) return false;
+                if (!matchesLevel(r.concept.level, levelVal)) return false;
+                if (diffVal !== "ALL") {
+                    if (diffVal === "HARD" && r.cls.code !== "HARD") return false;
+                    if (diffVal === "MEDIUM" && r.cls.code !== "LEARNING") return false;
+                    if (diffVal === "EASY" && r.cls.code !== "MASTERED") return false;
+                    if (diffVal === "NEW" && r.cls.code !== "NEW") return false;
+                }
+                if (q && !r.concept.term.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            // Rendezés
+            rows.sort((a, b) => {
+                if (sortVal === "HARDEST") {
+                    if (a.cls.priorityRank !== b.cls.priorityRank) {
+                        return a.cls.priorityRank - b.cls.priorityRank;
+                    }
+                    if (a.stat.easeScore !== b.stat.easeScore) {
+                        return a.stat.easeScore - b.stat.easeScore;
+                    }
+                    return b.stat.wrong - a.stat.wrong;
+                }
+                if (sortVal === "WORST_ACC") {
+                    const accA = a.acc === -1 ? 999 : a.acc;
+                    const accB = b.acc === -1 ? 999 : b.acc;
+                    if (accA !== accB) return accA - accB;
+                    return b.stat.wrong - a.stat.wrong;
+                }
+                if (sortVal === "MOST_ATTEMPTS") {
+                    return b.stat.attempts - a.stat.attempts;
+                }
+                return a.concept.term.localeCompare(b.concept.term, "hu");
+            });
+
+            return rows;
+        }
+
+        function renderStatsTab() {
+            // KPI kártyák frissítése
+            let totalAttempts = 0;
+            let totalCorrect = 0;
+            let hardCount = 0;
+            let masteredCount = 0;
+
+            CONCEPTS.forEach(c => {
+                const st = getStat(c.id);
+                const cls = classifyConcept(st);
+                totalAttempts += st.attempts;
+                totalCorrect += st.correct;
+                if (cls.code === "HARD") hardCount++;
+                if (cls.code === "MASTERED") masteredCount++;
+            });
+
+            const avgAcc = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+            document.getElementById("stat-total-cards").textContent = CONCEPTS.length;
+            document.getElementById("stat-total-attempts").textContent = totalAttempts;
+            document.getElementById("stat-avg-accuracy").textContent = `${avgAcc}%`;
+            document.getElementById("stat-hard-cards").textContent = hardCount;
+            document.getElementById("stat-mastered-cards").textContent = masteredCount;
+
+            // Táblázat sorok renderelése
+            const rows = getFilteredTableRows();
+            const tbody = document.getElementById("stats-table-body");
+            tbody.innerHTML = "";
+
+            rows.forEach(r => {
+                const { concept: c, stat: st, cls, acc } = r;
+                const accDisplay = acc >= 0 ? `${Math.round(acc)}%` : "–";
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-purple-50 dark:hover:bg-purple-900/40 cursor-pointer transition-colors";
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3.5 font-bold text-purple-950 dark:text-white">${c.term}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color: ${c.eraColor};">${c.eraName}</span>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-center font-extrabold text-purple-800 dark:text-purple-200">[${c.level}]</td>
+                    <td class="py-2.5 px-2.5 text-center font-semibold">${st.attempts}</td>
+                    <td class="py-2.5 px-2.5 text-center font-bold text-purple-700 dark:text-purple-300">${st.correct}</td>
+                    <td class="py-2.5 px-2.5 text-center font-bold text-fuchsia-700 dark:text-fuchsia-300">${st.wrong}</td>
+                    <td class="py-2.5 px-3 text-center font-extrabold">${accDisplay}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls.tableBadge}">
+                            ${cls.shortLabel || cls.label}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3.5 text-xs text-purple-700 dark:text-purple-300 whitespace-nowrap">${formatTimestamp(st.lastReviewed)}</td>
+                `;
+
+                tr.addEventListener("click", () => {
+                    state.selectedEraId = c.eraId;
+                    state.cardLevelFilter = "ALL";
+                    state.cardStatusFilter = "ALL";
+                    document.getElementById("cards-level-filter").value = "ALL";
+                    document.getElementById("cards-status-filter").value = "ALL";
+                    updateEraTheme();
+                    renderEraSelector();
+                    rebuildDeck(true);
+                    const idx = state.deck.findIndex(item => item.id === c.id);
+                    if (idx !== -1) {
+                        state.currentCardIndex = idx;
+                        state.isFlipped = false;
+                        renderCurrentCard();
+                    }
+                    switchTab("cards");
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById("table-row-count").textContent = `Megjelenítve: ${rows.length} / ${CONCEPTS.length} fogalom`;
+        }
+
+        function exportStatsToCSV() {
+            const rows = getFilteredTableRows();
+            const header = [
+                "Fogalom",
+                "Korszak",
+                "Szint",
+                "Próbálkozások",
+                "Helyes",
+                "Hibás",
+                "Találati arány (%)",
+                "Nehézségi szint",
+                "EaseScore",
+                "Utolsó ismétlés"
+            ];
+
+            const csvLines = [header.join(";")];
+
+            rows.forEach(r => {
+                const { concept: c, stat: st, cls, acc } = r;
+                const accStr = acc >= 0 ? Math.round(acc) : 0;
+                const line = [
+                    `"${c.term.replace(/"/g, '""')}"`,
+                    `"${c.eraName}"`,
+                    `"[${c.level}]"`,
+                    st.attempts,
+                    st.correct,
+                    st.wrong,
+                    accStr,
+                    `"${cls.shortLabel || cls.label}"`,
+                    st.easeScore,
+                    `"${formatTimestamp(st.lastReviewed)}"`
+                ];
+                csvLines.push(line.join(";"));
+            });
+
+            // UTF-8 BOM a tökéletes magyar ékezetekért Excelben
+            const bom = "\uFEFF";
+            const blob = new Blob([bom + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.download = `tortenelem_erettsegi_statisztika_${dateStr}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("CSV statisztika sikeresen exportálva!");
+        }
+
+        function practiceHardCardsNow() {
+            const hardExists = CONCEPTS.some(c => classifyConcept(getStat(c.id)).code === "HARD");
+            if (!hardExists) {
+                showToast("Jelenleg nincs „Nehezen megy” besorolású fogalom! Gyakorolj néhány kártyát előbb.");
+                return;
+            }
+            state.selectedEraId = 8; // Összesített pakli
+            state.cardLevelFilter = "ALL";
+            state.cardStatusFilter = "HARD";
+            state.adaptiveEnabled = true;
+
+            document.getElementById("cards-level-filter").value = "ALL";
+            document.getElementById("cards-status-filter").value = "HARD";
+            document.getElementById("adaptive-toggle").checked = true;
+
+            updateEraTheme();
+            renderEraSelector();
+            rebuildDeck(true);
+            switchTab("cards");
+            showToast("Nehezen menő fogalmak betöltve!");
+        }
+
+        // =========================================================================
+        // 12. ESEMÉNYKEZELŐK ÉS INDÍTÁS
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            initTheme();
+            loadProgress();
+            updateGlobalMetrics();
+            renderEraSelector();
+            updateEraTheme();
+            rebuildDeck(true);
+
+            // Téma váltás
+            document.getElementById("theme-toggle").addEventListener("click", () => {
+                const isDark = document.documentElement.classList.toggle("dark");
+                localStorage.setItem("tortenelem_theme", isDark ? "dark" : "light");
+                updateThemeIcon();
+            });
+
+            // Fülváltás
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+            });
+
+            // Tanulókártya események
+            document.getElementById("flashcard-scene").addEventListener("click", flipCard);
+            document.getElementById("flip-card-btn").addEventListener("click", flipCard);
+            document.getElementById("next-card-btn").addEventListener("click", nextCard);
+            document.getElementById("prev-card-btn").addEventListener("click", prevCard);
+            document.getElementById("rate-hard-btn").addEventListener("click", () => rateCurrentCard(false));
+            document.getElementById("rate-easy-btn").addEventListener("click", () => rateCurrentCard(true));
+            document.getElementById("shuffle-cards-btn").addEventListener("click", shuffleDeck);
+
+            document.getElementById("cards-level-filter").addEventListener("change", e => {
+                state.cardLevelFilter = e.target.value;
+                rebuildDeck(true);
+            });
+
+            document.getElementById("cards-status-filter").addEventListener("change", e => {
+                state.cardStatusFilter = e.target.value;
+                rebuildDeck(true);
+            });
+
+            document.getElementById("adaptive-toggle").addEventListener("change", e => {
+                state.adaptiveEnabled = e.target.checked;
+                rebuildDeck(true);
+                showToast(state.adaptiveEnabled ? "Adaptív előresorolás bekapcsolva" : "Adaptív előresorolás kikapcsolva");
+            });
+
+            document.getElementById("direction-toggle").addEventListener("click", () => {
+                state.cardDirection = state.cardDirection === "TERM_TO_DEF" ? "DEF_TO_TERM" : "TERM_TO_DEF";
+                document.getElementById("direction-label").textContent =
+                    state.cardDirection === "TERM_TO_DEF" ? "Fogalom → Meghatározás" : "Meghatározás → Fogalom";
+                state.isFlipped = false;
+                renderCurrentCard();
+            });
+
+            document.getElementById("reset-card-filters-btn").addEventListener("click", () => {
+                state.cardLevelFilter = "ALL";
+                state.cardStatusFilter = "ALL";
+                document.getElementById("cards-level-filter").value = "ALL";
+                document.getElementById("cards-status-filter").value = "ALL";
+                rebuildDeck(true);
+            });
+
+            // Kvíz események
+            document.getElementById("quiz-level-filter").addEventListener("change", generateQuizQuestion);
+            document.getElementById("quiz-mode-select").addEventListener("change", generateQuizQuestion);
+            document.getElementById("quiz-next-btn").addEventListener("click", generateQuizQuestion);
+
+            // Fogalomtár események
+            document.getElementById("glossary-search").addEventListener("input", renderGlossary);
+            document.getElementById("glossary-level-filter").addEventListener("change", renderGlossary);
+            document.getElementById("glossary-status-filter").addEventListener("change", renderGlossary);
+
+            // Statisztika & táblázat események
+            document.getElementById("table-search").addEventListener("input", renderStatsTab);
+            document.getElementById("table-era-filter").addEventListener("change", renderStatsTab);
+            document.getElementById("table-level-filter").addEventListener("change", renderStatsTab);
+            document.getElementById("table-diff-filter").addEventListener("change", renderStatsTab);
+            document.getElementById("table-sort-select").addEventListener("change", renderStatsTab);
+
+            document.getElementById("practice-hard-now-btn").addEventListener("click", practiceHardCardsNow);
+            document.getElementById("export-csv-btn").addEventListener("click", exportStatsToCSV);
+            document.getElementById("reset-stats-btn").addEventListener("click", () => {
+                showConfirmModal(
+                    "Statisztikák nullázása",
+                    "Biztosan törölni szeretnéd az összes mentett próbálkozást, találati arányt és adaptív nehézségi adatot? Ez a művelet nem vonható vissza.",
+                    () => {
+                        progressMap = {};
+                        saveProgress();
+                        updateGlobalMetrics();
+                        rebuildDeck(true);
+                        renderStatsTab();
+                        showToast("Minden statisztikai adat törölve.");
+                    }
+                );
+            });
+
+            // Billentyűparancsok a tanulókártyákhoz
+            document.addEventListener("keydown", e => {
+                if (state.activeTab !== "cards") return;
+                if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+                if (e.code === "Space") {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.key === "1") {
+                    rateCurrentCard(false);
+                } else if (e.key === "2") {
+                    rateCurrentCard(true);
+                } else if (e.code === "ArrowRight") {
+                    nextCard();
+                } else if (e.code === "ArrowLeft") {
+                    prevCard();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
